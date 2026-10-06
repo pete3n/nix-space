@@ -13,7 +13,7 @@
 #
 # Kept to a small, closed set on purpose. A new archetype is a real shape with
 # its own baseline module, not a spelling of a tag.
-{ lib, self }:
+{ lib, ... }:
 let
   archetypes = {
     workstation = {

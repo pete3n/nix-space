@@ -147,14 +147,12 @@ in
     environment.systemPackages =
       lib.optionals cfg.libvirt.enable (
         [
-          (
-            {
-              minimal = pkgs.qemu-utils;
-              default = pkgs.qemu;
-              full = pkgs.qemu_full;
-            }
-            .${cfg.libvirt.qemuPackage}
-          )
+          {
+            minimal = pkgs.qemu-utils;
+            default = pkgs.qemu;
+            full = pkgs.qemu_full;
+          }
+          .${cfg.libvirt.qemuPackage}
         ]
         ++ lib.optional (cfg.libvirt.qemuPackage != "minimal") pkgs.qemu-utils
       )

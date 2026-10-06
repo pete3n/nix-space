@@ -42,7 +42,7 @@
 #   nix build --dry-run .#nixosConfigurations.<host>.config.system.build.toplevel
 #
 # before and after adding an entry, and compare the "will be built" list.
-final: prev: {
+_: prev: {
   # 3D rendering — Cycles GPU rendering is the point of the override.
   blender = prev.blender.override { cudaSupport = true; };
 

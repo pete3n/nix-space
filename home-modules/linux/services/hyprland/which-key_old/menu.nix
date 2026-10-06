@@ -100,7 +100,7 @@ let
     menuKey = w.key;
     hyprBind = {
       mods = [ "$mainMod" ];
-      key = w.key;
+      inherit (w) key;
       action = {
         type = "dispatch";
         dispatch = "workspace";
@@ -120,7 +120,7 @@ let
         "$mainMod"
         "$shiftMod"
       ];
-      key = w.key;
+      inherit (w) key;
       action = {
         type = "dispatch";
         dispatch = "movetoworkspace";
@@ -134,7 +134,7 @@ let
     menuKey = d.key;
     hyprBind = {
       mods = [ "$mainMod" ];
-      key = d.key;
+      inherit (d) key;
       action = {
         type = "dispatch";
         dispatch = "movefocus";
@@ -151,7 +151,7 @@ let
         "$mainMod"
         "$shiftMod"
       ];
-      key = d.key;
+      inherit (d) key;
       action = {
         type = "dispatch";
         dispatch = "movewindow";
@@ -244,82 +244,80 @@ in
           }
         ];
 
-        window = (
-          [
-            {
-              desc = "Close active window";
-              menuKey = "c";
-              hyprBind = {
-                mods = [ "$mainMod" ];
-                key = "c";
-                action = {
-                  type = "dispatch";
-                  dispatch = "killactive";
-                };
+        window = [
+          {
+            desc = "Close active window";
+            menuKey = "c";
+            hyprBind = {
+              mods = [ "$mainMod" ];
+              key = "c";
+              action = {
+                type = "dispatch";
+                dispatch = "killactive";
               };
-            }
-            {
-              desc = "Fullscreen";
-              menuKey = "f";
-              hyprBind = {
-                mods = [ "$mainMod" ];
-                key = "f";
-                action = {
-                  type = "dispatch";
-                  dispatch = "fullscreen";
-                  arg = "1";
-                };
+            };
+          }
+          {
+            desc = "Fullscreen";
+            menuKey = "f";
+            hyprBind = {
+              mods = [ "$mainMod" ];
+              key = "f";
+              action = {
+                type = "dispatch";
+                dispatch = "fullscreen";
+                arg = "1";
               };
-            }
-            {
-              desc = "Toggle floating";
-              menuKey = "F";
-              hyprBind = {
-                mods = [
-                  "$mainMod"
-                  "$shiftMod"
-                ];
-                key = "F";
-                action = {
-                  type = "dispatch";
-                  dispatch = "togglefloating";
-                };
+            };
+          }
+          {
+            desc = "Toggle floating";
+            menuKey = "F";
+            hyprBind = {
+              mods = [
+                "$mainMod"
+                "$shiftMod"
+              ];
+              key = "F";
+              action = {
+                type = "dispatch";
+                dispatch = "togglefloating";
               };
-            }
-            {
-              desc = "Toggle pseudotile";
-              menuKey = "p";
-              hyprBind = {
-                mods = [ "$mainMod" ];
-                key = "p";
-                action = {
-                  type = "dispatch";
-                  dispatch = "pseudo";
-                };
+            };
+          }
+          {
+            desc = "Toggle pseudotile";
+            menuKey = "p";
+            hyprBind = {
+              mods = [ "$mainMod" ];
+              key = "p";
+              action = {
+                type = "dispatch";
+                dispatch = "pseudo";
               };
-            }
-            {
-              desc = "Toggle split";
-              menuKey = "s";
-              hyprBind = {
-                mods = [
-                  "$mainMod"
-                  "$shiftMod"
-                ];
-                key = "T";
-                # layoutmsg, not dispatch: togglesplit was folded into the
-                # layout message set in 0.54, and under Lua this renders as
-                # hl.dsp.layout("togglesplit").
-                action = {
-                  type = "layoutmsg";
-                  message = "togglesplit";
-                };
+            };
+          }
+          {
+            desc = "Toggle split";
+            menuKey = "s";
+            hyprBind = {
+              mods = [
+                "$mainMod"
+                "$shiftMod"
+              ];
+              key = "T";
+              # layoutmsg, not dispatch: togglesplit was folded into the
+              # layout message set in 0.54, and under Lua this renders as
+              # hl.dsp.layout("togglesplit").
+              action = {
+                type = "layoutmsg";
+                message = "togglesplit";
               };
-            }
-          ]
-          ++ map focusDirection directions
-          ++ map moveDirection directions
-        );
+            };
+          }
+        ]
+        ++ map focusDirection directions
+        ++ map moveDirection directions;
 
         workspaces =
           map switchWorkspace workspaceKeys

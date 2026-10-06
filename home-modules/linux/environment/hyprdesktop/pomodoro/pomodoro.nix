@@ -257,8 +257,8 @@ in
       # per field, so that attaches without either module importing the other.
       # The wrapper, not the package binary directly — it is what opens the
       # TUI in a terminal with a window class the rule can match.
-			tooltip-format = lib.mkDefault "Click for calendar\nRight-click for timer";
-			tooltip = true;
+      tooltip-format = lib.mkDefault "Click for calendar\nRight-click for timer";
+      tooltip = true;
       on-click-right = lib.getExe configLauncher;
     };
 

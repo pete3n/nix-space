@@ -12,7 +12,6 @@
 {
   config,
   lib,
-  pkgs,
 }:
 let
   inherit (lib) mkOption types;

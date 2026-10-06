@@ -9,7 +9,6 @@
 # no root login. A server is reached over SSH, so openssh is on by default —
 # unlike a workstation, where remote access is opt-in.
 {
-  config,
   lib,
   nixSpaceLib,
   nixSpaceAttrs,

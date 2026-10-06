@@ -37,13 +37,13 @@ let
     ];
 
     text = # sh
-      ''
-        MAX_CHARS=${toString cfg.maxLength}
-        GAP=${lib.escapeShellArg cfg.ticker.gap}
-        STEP=${toString cfg.ticker.step}
-        STATE_DIR="${stateDir}"
-      ''
-      + builtins.readFile ./mpd-ticker.sh;
+    ''
+      MAX_CHARS=${toString cfg.maxLength}
+      GAP=${lib.escapeShellArg cfg.ticker.gap}
+      STEP=${toString cfg.ticker.step}
+      STATE_DIR="${stateDir}"
+    ''
+    + builtins.readFile ./mpd-ticker.sh;
   };
 
   shuffleStatus = pkgs.writeShellApplication {
@@ -56,10 +56,10 @@ let
     ];
 
     text = # sh
-      ''
-        SHUFFLE_ICON=${lib.escapeShellArg cfg.icons.shuffle}
-      ''
-      + builtins.readFile ./mpd-shuffle-status.sh;
+    ''
+      SHUFFLE_ICON=${lib.escapeShellArg cfg.icons.shuffle}
+    ''
+    + builtins.readFile ./mpd-shuffle-status.sh;
   };
 
   repeatStatus = pkgs.writeShellApplication {
@@ -72,12 +72,12 @@ let
     ];
 
     text = # sh
-      ''
-        REPEAT_OFF_ICON=${lib.escapeShellArg cfg.icons.repeatOff}
-        REPEAT_PLAYLIST_ICON=${lib.escapeShellArg cfg.icons.repeatPlaylist}
-        REPEAT_TRACK_ICON=${lib.escapeShellArg cfg.icons.repeatTrack}
-      ''
-      + builtins.readFile ./mpd-repeat-status.sh;
+    ''
+      REPEAT_OFF_ICON=${lib.escapeShellArg cfg.icons.repeatOff}
+      REPEAT_PLAYLIST_ICON=${lib.escapeShellArg cfg.icons.repeatPlaylist}
+      REPEAT_TRACK_ICON=${lib.escapeShellArg cfg.icons.repeatTrack}
+    ''
+    + builtins.readFile ./mpd-repeat-status.sh;
   };
 
   repeatCycle = pkgs.writeShellApplication {

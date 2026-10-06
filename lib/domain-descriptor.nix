@@ -1,6 +1,5 @@
 # Domain and associated PKI configuration
-{ ... }:
-{
+_: {
   "p22.lan" = {
     # kanidm's domain / WebAuthn RP-ID.
     domain = "p22.lan";

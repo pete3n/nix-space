@@ -74,7 +74,7 @@ in
         nixSpace.hyprland.hyprWhichKey.settings.menu.entries.display = [
           {
             desc = "Wallpaper select";
-            menuKey = cfg.menuKey;
+            inherit (cfg) menuKey;
 
             # cmd, not hyprBind: this is a menu-only entry. Binding a key to a
             # GUI picker that is used occasionally would spend a combination

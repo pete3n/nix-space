@@ -14,7 +14,7 @@
     ./portals
     ./snowflake
     ./wallpaper
-		./wdisplays
+    ./wdisplays
   ];
   # NOTE: pomodoro.nix must be imported for the clock to exist. calendar.nix
   # contributes only an on-click to that widget and asserts pomodoro is

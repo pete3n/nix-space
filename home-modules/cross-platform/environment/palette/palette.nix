@@ -1,10 +1,10 @@
 # Named color module for cross-platform theming.
 #
-# Distinct from nixSpace.theme, which selects toolkit theme packages. 
-# Anything that renders its own surface rather than inheriting one from a 
+# Distinct from nixSpace.theme, which selects toolkit theme packages.
+# Anything that renders its own surface rather than inheriting one from a
 # toolkit reads this module: waybar, dunst, which-key, sketchybar, the terminals.
 #
-# Format: #RRGGBB, no alpha. 
+# Format: #RRGGBB, no alpha.
 # Transparency is a property of a surface, not of a color. A module wanting a
 # translucent panel takes `background` and its own opacity option rather than
 # storing #RRGGBBAA here.

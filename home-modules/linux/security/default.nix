@@ -3,6 +3,6 @@
 {
   imports = [
     ./filevaults
-		./yubikey
+    ./yubikey
   ];
 }

@@ -3,7 +3,7 @@
 {
   imports = [
     ./fonts
-		./palette
+    ./palette
     ./xdg
   ];
 }

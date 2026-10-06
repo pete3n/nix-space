@@ -5,8 +5,7 @@
 # `deployHost` field defaulting to `host` (a derived default in load, not a
 # constant in optionalAttrs), and make a null deployHost with
 # deployMode = "remote" an error.
-{ ... }:
-{
+_: {
   validModes = [
     "local" # build + activate on this machine
     "remote" # build here, activate over SSH (nixos-rebuild --target-host)

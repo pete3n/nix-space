@@ -82,25 +82,27 @@ in
     boot.supportedFilesystems.nfs = true;
 
     services.rpcbind.enable = true;
-		systemd.services.rpc-statd-notify.wantedBy = lib.mkForce [ ];   # NSM is NFSv3; this client is v4
+    systemd = {
+      services.rpc-statd-notify.wantedBy = lib.mkForce [ ]; # NSM is NFSv3; this client is v4
 
-    systemd.mounts = lib.mapAttrsToList (name: share: {
-      type = "nfs";
-      what = "${cfg.server}:${share.remotePath}";
-      where = share.localPath;
-      mountConfig.Options = share.options;
+      mounts = lib.mapAttrsToList (_: share: {
+        type = "nfs";
+        what = "${cfg.server}:${share.remotePath}";
+        where = share.localPath;
+        mountConfig.Options = share.options;
 
-      # No wantedBy: the automount unit triggers this on access. A mount unit
-      # wanted by a target would defeat automounting and block boot on an
-      # unreachable server.
-    }) cfg.shares;
+        # No wantedBy: the automount unit triggers this on access. A mount unit
+        # wanted by a target would defeat automounting and block boot on an
+        # unreachable server.
+      }) cfg.shares;
 
-    systemd.automounts = lib.mapAttrsToList (name: share: {
-      where = share.localPath;
-      wantedBy = [ "multi-user.target" ];
-      automountConfig = lib.optionalAttrs (share.idleTimeout != "") {
-        TimeoutIdleSec = share.idleTimeout;
-      };
-    }) cfg.shares;
+      automounts = lib.mapAttrsToList (_: share: {
+        where = share.localPath;
+        wantedBy = [ "multi-user.target" ];
+        automountConfig = lib.optionalAttrs (share.idleTimeout != "") {
+          TimeoutIdleSec = share.idleTimeout;
+        };
+      }) cfg.shares;
+    };
   };
 }

@@ -219,10 +219,10 @@ in
       historyLimit = 50000;
       clock24 = true;
       focusEvents = true;
-      terminal = cfg.terminal;
+      inherit (cfg) terminal;
     }
     // lib.optionalAttrs (cfg.shell != null) {
-      shell = cfg.shell;
+      inherit (cfg) shell;
     }
     // {
       plugins = with pkgs.tmuxPlugins; [

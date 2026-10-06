@@ -14,7 +14,7 @@ in
     package = lib.mkOption {
       type = lib.types.nullOr lib.types.package;
       default = null;
-      example = lib.literalExpression ''inputs.nixvim.packages.''${system}.default'';
+      example = lib.literalExpression "inputs.nixvim.packages.\${system}.default";
       description = ''
         The pre-built nixvim derivation. This must be supplied by the calling
         configuration, which is where the flake `inputs` are in lexical scope.

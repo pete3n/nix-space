@@ -86,7 +86,7 @@ let
     provisioner:
     let
       groupsClaim = ".Token.${provisioner.groupsClaim}";
-      adminGroup = provisioner.adminGroup;
+      inherit (provisioner) adminGroup;
     in
     if provisioner.kind == "standard" then
       ''

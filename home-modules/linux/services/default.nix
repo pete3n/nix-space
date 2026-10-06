@@ -5,7 +5,7 @@
     ./hyprland
     ./laptop
     ./mpd
-		./notify
+    ./notify
     ./waybar
   ];
 }

@@ -1,4 +1,4 @@
-# Workaround for Framework 16 early wakeup issues from suspend state	
+# Workaround for Framework 16 early wakeup issues from suspend state
 # Disables all wake triggers except the power button
 # See: https://community.frame.work/t/guide-framework-laptop-16-suspend-waking-up-early-or-failing-to-suspend-fix/45986/27
 {

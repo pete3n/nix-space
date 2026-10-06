@@ -26,7 +26,7 @@ let
     nixvim = [ ./nixvim ];
     p22 = [ ./p22 ];
     yubi-u2f = [ ./darwin/yubikey/u2f ];
-  	yubi-age-user = [ ./security/yubikey ];
+    yubi-age-user = [ ./security/yubikey ];
   };
 
   # Modules that are loaded only if the complete list of tags are matched.

@@ -17,9 +17,9 @@
 }:
 {
   imports = [
-		./environment
-		./programs
-		./security
-		./services
+    ./environment
+    ./programs
+    ./security
+    ./services
   ];
 }

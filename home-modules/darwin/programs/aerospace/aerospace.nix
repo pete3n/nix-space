@@ -189,45 +189,49 @@ in
 
       settings = {
         gaps = {
-          inner.horizontal = cfg.gaps;
-          inner.vertical = cfg.gaps;
-          outer.left = cfg.gaps;
-          outer.bottom = cfg.gaps;
-          outer.top = cfg.gaps;
-          outer.right = cfg.gaps;
+          inner = {
+            horizontal = cfg.gaps;
+
+            vertical = cfg.gaps;
+          };
+          outer = {
+            left = cfg.gaps;
+            bottom = cfg.gaps;
+            top = cfg.gaps;
+            right = cfg.gaps;
+          };
         };
 
-        mode.main.binding =
-          {
-            # Launchers read the terminals and launchers modules rather than
-            # naming a terminal, so switching the primary terminal moves
-            # these with it.
-            cmd-enter = exec terminals.primaryCommand;
-            cmd-r = exec "${terminals.primaryCommand} -e ${config.nixSpace.programs.launchers.primaryCommand}";
-            cmd-t = exec "${terminals.primaryCommand} -e ${lib.getExe tmuxSession}";
-            cmd-shift-q = exec (lib.getExe smartClose);
+        mode.main.binding = {
+          # Launchers read the terminals and launchers modules rather than
+          # naming a terminal, so switching the primary terminal moves
+          # these with it.
+          cmd-enter = exec terminals.primaryCommand;
+          cmd-r = exec "${terminals.primaryCommand} -e ${config.nixSpace.programs.launchers.primaryCommand}";
+          cmd-t = exec "${terminals.primaryCommand} -e ${lib.getExe tmuxSession}";
+          cmd-shift-q = exec (lib.getExe smartClose);
 
-            cmd-f = "fullscreen";
-            cmd-h = "focus left";
-            cmd-j = "focus down";
-            cmd-k = "focus up";
-            cmd-l = "focus right";
-            cmd-shift-h = "move left";
-            cmd-shift-j = "move down";
-            cmd-shift-k = "move up";
-            cmd-shift-l = "move right";
+          cmd-f = "fullscreen";
+          cmd-h = "focus left";
+          cmd-j = "focus down";
+          cmd-k = "focus up";
+          cmd-l = "focus right";
+          cmd-shift-h = "move left";
+          cmd-shift-j = "move down";
+          cmd-shift-k = "move up";
+          cmd-shift-l = "move right";
 
-            cmd-s = exec (lib.getExe toggleScratchpad);
-            cmd-shift-s = "move-node-to-workspace ${cfg.scratchpadWorkspace}";
+          cmd-s = exec (lib.getExe toggleScratchpad);
+          cmd-shift-s = "move-node-to-workspace ${cfg.scratchpadWorkspace}";
 
-            cmd-slash = "layout tiles horizontal vertical";
-            cmd-comma = "layout accordion horizontal vertical";
-          }
-          // workspaceBinds
-          // lib.optionalAttrs cfg.sketchybarToggle {
-            cmd-w = exec (lib.getExe toggleSketchybar);
-          }
-          // cfg.extraBindings;
+          cmd-slash = "layout tiles horizontal vertical";
+          cmd-comma = "layout accordion horizontal vertical";
+        }
+        // workspaceBinds
+        // lib.optionalAttrs cfg.sketchybarToggle {
+          cmd-w = exec (lib.getExe toggleSketchybar);
+        }
+        // cfg.extraBindings;
       };
     };
   };

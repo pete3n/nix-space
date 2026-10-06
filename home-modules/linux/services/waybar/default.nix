@@ -2,9 +2,9 @@
 { ... }:
 {
   imports = [
-		./default-widgets
+    ./default-widgets
     ./mpd-browser
-		./mpd-player
-		./waybar
+    ./mpd-player
+    ./waybar
   ];
 }

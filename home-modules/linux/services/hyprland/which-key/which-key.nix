@@ -30,7 +30,7 @@ let
   cfg = config.nixSpace.hyprland.hyprWhichKey;
   hyprCfg = config.nixSpace.hyprland;
 
-  wkTypes = import ./types.nix { inherit config lib pkgs; };
+  wkTypes = import ./types.nix { inherit config lib; };
 
   hyprWkToggle = pkgs.writeShellApplication {
     name = "hypr-wk-toggle";

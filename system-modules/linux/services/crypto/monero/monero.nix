@@ -50,10 +50,10 @@ in
   config = lib.mkIf cfg.enable {
     services.monero = {
       enable = true;
-      dataDir = cfg.dataDir;
-      prune = cfg.prune;
+      inherit (cfg) dataDir;
+      inherit (cfg) prune;
       mining.enable = false;
-      extraConfig = cfg.extraConfig;
+      inherit (cfg) extraConfig;
     };
 
     systemd.services.monero.wantedBy = lib.mkForce (lib.optional cfg.autoStart "multi-user.target");

@@ -39,7 +39,7 @@ let
   # well as a discrete card, so a requirement on hw-amd-dgpu alone rejects
   # the machine where ROCm is most deliberately in use.
   hardware = [
-		"hw-amd-gpu"
+    "hw-amd-gpu"
     "hw-amd-dgpu"
     "hw-amd-igpu"
     "hw-amd-gpu"
@@ -204,8 +204,7 @@ lib.throwIf (unknownCompositors != [ ])
             # one level only — an implication that itself implies something
             # is not followed, for the same reason requiredTags is not
             # transitive.
-            expandTags =
-              tags: lib.unique (tags ++ lib.concatMap (t: impliedTags.${t} or [ ]) tags);
+            expandTags = tags: lib.unique (tags ++ lib.concatMap (t: impliedTags.${t} or [ ]) tags);
 
             # Mutually exclusive tag groups. Members cannot co-exist.
             exclusiveGroups = {

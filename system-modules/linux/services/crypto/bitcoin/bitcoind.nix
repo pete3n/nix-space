@@ -81,7 +81,7 @@ in
   config = lib.mkIf cfg.enable {
     services.bitcoind.main = {
       enable = true;
-      dataDir = cfg.dataDir;
+      inherit (cfg) dataDir;
       prune = lib.mkIf (cfg.prune != null) cfg.prune;
       extraConfig = lib.concatMapStringsSep "\n" (path: "includeconf=${path}") cfg.extraConfigFiles;
     };

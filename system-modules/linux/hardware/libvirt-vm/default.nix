@@ -15,7 +15,6 @@
 # layout, filesystems, boot device — live in that host's
 # hardware-configuration.nix, not here.
 {
-  config,
   lib,
   nixSpaceAttrs,
   ...

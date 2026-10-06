@@ -50,8 +50,7 @@ let
   portSet = ports: "{ ${lib.concatMapStringsSep ", " toString ports} }";
 
   activeBridges =
-    lib.optionals libvirtOn cfg.bridges.libvirt
-    ++ lib.optionals dockerOn cfg.bridges.docker;
+    lib.optionals libvirtOn cfg.bridges.libvirt ++ lib.optionals dockerOn cfg.bridges.docker;
 
   # What a libvirt NAT network needs from the host: dnsmasq on the bridge
   # answers the guests' DNS (53 udp/tcp) and DHCP (67 udp).

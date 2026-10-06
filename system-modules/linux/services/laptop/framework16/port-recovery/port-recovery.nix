@@ -2,11 +2,11 @@
 # The CCG8 PD controllers latch a port's source path off after repeated VBUS faults
 # (observed under load transients: app launches, resume from sleep; both ports of a
 # controller drop together). CC stays attached, so nothing upstream logs anything,
-# and the OS only sees the powered device disappear. Cycling the owning controller 
+# and the OS only sees the powered device disappear. Cycling the owning controller
 # with framework_tool emulates the physical reseat that clears the latch.
 #
-# Every USB device removal is checked. The device is traced back to a Type-C port 
-# (firmware `connector` links first, then the slot map). If a card is still 
+# Every USB device removal is checked. The device is traced back to a Type-C port
+# (firmware `connector` links first, then the slot map). If a card is still
 # attached to that port after the grace period, the owning PD controller is
 # cycled. Internal devices and unmapped slots resolve to nothing and are ignored.
 #

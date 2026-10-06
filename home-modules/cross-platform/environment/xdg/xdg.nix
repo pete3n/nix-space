@@ -134,36 +134,38 @@ in
       }
     ];
 
-    xdg.enable = true;
-
-    xdg.userDirs = lib.mkIf cfg.userDirs.enable {
+    xdg = {
       enable = true;
-      setSessionVariables = true;
 
-      # config.home.homeDirectory rather than "/home/${user}" — the latter
-      # assumes the path shape, which is wrong on Darwin and on any host with
-      # a non-standard home.
-      documents = "${home}/Documents";
-      download = "${home}/Downloads";
-      music = "${home}/Music";
-      pictures = "${home}/Pictures";
-      publicShare = "${home}/Public";
-      templates = "${home}/Templates";
-      inherit (cfg.userDirs) videos;
+      userDirs = lib.mkIf cfg.userDirs.enable {
+        enable = true;
+        setSessionVariables = true;
 
-      # Bare name, not XDG_PROJECT_DIR. home-manager prefixes and suffixes it
-      # itself, and passing the full variable name is deprecated — it produced
-      # XDG_XDG_PROJECT_DIR_DIR in older versions, which is why the interface
-      # changed.
-      extraConfig = lib.optionalAttrs (cfg.userDirs.projects != null) {
-        PROJECT = cfg.userDirs.projects;
+        # config.home.homeDirectory rather than "/home/${user}" — the latter
+        # assumes the path shape, which is wrong on Darwin and on any host with
+        # a non-standard home.
+        documents = "${home}/Documents";
+        download = "${home}/Downloads";
+        music = "${home}/Music";
+        pictures = "${home}/Pictures";
+        publicShare = "${home}/Public";
+        templates = "${home}/Templates";
+        inherit (cfg.userDirs) videos;
+
+        # Bare name, not XDG_PROJECT_DIR. home-manager prefixes and suffixes it
+        # itself, and passing the full variable name is deprecated — it produced
+        # XDG_XDG_PROJECT_DIR_DIR in older versions, which is why the interface
+        # changed.
+        extraConfig = lib.optionalAttrs (cfg.userDirs.projects != null) {
+          PROJECT = cfg.userDirs.projects;
+        };
       };
-    };
 
-    xdg.mimeApps = lib.mkIf cfg.mimeApps.enable {
-      enable = true;
-      defaultApplications = cfg.mimeApps.defaults;
-      associations.added = cfg.mimeApps.defaults;
+      mimeApps = lib.mkIf cfg.mimeApps.enable {
+        enable = true;
+        defaultApplications = cfg.mimeApps.defaults;
+        associations.added = cfg.mimeApps.defaults;
+      };
     };
 
     # Both are freedesktop tooling with nothing to act on outside Linux:

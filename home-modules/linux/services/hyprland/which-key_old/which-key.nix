@@ -52,29 +52,29 @@ let
     lib.generators.toYAML { } (
       {
         # Theming
-        font = style.font;
+        inherit (style) font;
         background = style.background + alphaHex style.opacity;
-        color = style.color;
-        border = style.border;
-        separator = style.separator;
+        inherit (style) color;
+        inherit (style) border;
+        inherit (style) separator;
         border_width = style.borderWidth;
         corner_r = style.cornerRnd;
         padding = padding';
         column_padding = columnPadding';
 
         # Anchor/margins
-        anchor = style.anchor;
+        inherit (style) anchor;
         margin_right = style.marginRight;
         margin_left = style.marginLeft;
         margin_bottom = style.marginBottom;
         margin_top = style.marginTop;
 
         # Other settings
-        inhibit_compositor_keyboard_shortcuts = inhibit_compositor_keyboard_shortcuts;
-        auto_kbd_layout = auto_kbd_layout;
+        inherit inhibit_compositor_keyboard_shortcuts;
+        inherit auto_kbd_layout;
 
         # Menu
-        menu = menu;
+        inherit menu;
       }
       // rowsPerColumnAttrs
     );
@@ -83,7 +83,7 @@ let
   mkHyprCmd =
     entry:
     let
-      action = (entry.hyprBind.action or { type = "nop"; });
+      action = entry.hyprBind.action or { type = "nop"; };
     in
     if action.type == "exec" then
       action.cmd
@@ -169,10 +169,8 @@ let
       nextSeen = seenPath ++ [ grp ];
 
       group =
-        if cfg.settings.menu.groups ? ${grp} then
-          cfg.settings.menu.groups.${grp}
-        else
-          throw "programs.hyprWhichKey: fromGroup references unknown group '${grp}'";
+        cfg.settings.menu.groups.${grp}
+          or (throw "programs.hyprWhichKey: fromGroup references unknown group '${grp}'");
 
       submenu = submenuForGroup seenPath grp;
     in
@@ -190,7 +188,7 @@ let
     // {
       key = entry.key or (group.key or grp);
       desc = entry.desc or (group.desc or grp);
-      submenu = submenu;
+      inherit submenu;
     };
 
   # Recursively expand submenus. Replace fromGroup with a submenu.

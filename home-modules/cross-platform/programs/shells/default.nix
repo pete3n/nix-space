@@ -2,7 +2,7 @@
 { ... }:
 {
   imports = [
-		./shell.nix
+    ./shell.nix
     ./bash
     ./zsh
   ];

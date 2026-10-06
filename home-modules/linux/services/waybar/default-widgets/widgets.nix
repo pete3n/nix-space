@@ -91,182 +91,185 @@ in
           ]
         );
 
-        # No modulesLeft here: hyprland/workspaces is the only default
-        # left-hand widget and it places itself with autoPlace.
-        nixSpace.waybar.modulesCenter = lib.mkDefault [ "clock" ];
+        nixSpace.waybar = {
 
-        nixSpace.waybar.modules = {
-          # KNOWN BROKEN UPSTREAM: clicking a workspace number does not switch
-          # to it under a Lua Hyprland config. Waybar's internal click handler
-          # issues a legacy dispatcher call, and an explicit on-click does NOT
-          # override it. Keyboard binds are unaffected.
-          "hyprland/workspaces" = lib.mkIf cfg.hyprlandWorkspaces {
-            autoPlace = "left";
+          # No modulesLeft here: hyprland/workspaces is the only default
+          # left-hand widget and it places itself with autoPlace.
+          modulesCenter = lib.mkDefault [ "clock" ];
 
-            format = "{name} {icon}";
-            tooltip = false;
-            all-outputs = true;
-            format-icons = {
-              "active" = " ";
-              "default" = " ";
-            };
+          modules = {
+            # KNOWN BROKEN UPSTREAM: clicking a workspace number does not switch
+            # to it under a Lua Hyprland config. Waybar's internal click handler
+            # issues a legacy dispatcher call, and an explicit on-click does NOT
+            # override it. Keyboard binds are unaffected.
+            "hyprland/workspaces" = lib.mkIf cfg.hyprlandWorkspaces {
+              autoPlace = "left";
 
-            # exec_raw takes a legacy hyprlang string, which is the supported
-            # escape hatch, because a bare `dispatch workspace e+1` is a Lua
-            # syntax error under a Lua config.
-            on-scroll-up = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'";
-            on-scroll-down = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'";
+              format = "{name} {icon}";
+              tooltip = false;
+              all-outputs = true;
+              format-icons = {
+                "active" = " ";
+                "default" = " ";
+              };
 
-            style = ''
-              #workspaces button {
-              	padding: 0 6px;
-              	color: ${cfg.accentColor};
-              }
+              # exec_raw takes a legacy hyprlang string, which is the supported
+              # escape hatch, because a bare `dispatch workspace e+1` is a Lua
+              # syntax error under a Lua config.
+              on-scroll-up = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'";
+              on-scroll-down = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'";
 
-              #workspaces button.active {
-              	background-color: rgba(126, 186, 228, 0.2);
-              }
-
-              #workspaces button.urgent {
-              	color: #cc6666;
-              }
-            '';
-          };
-
-          tray = {
-            autoPlace = "left";
-            spacing = 10;
-
-            style = ''
-              /* An item asking for attention should look different from one
-                 that is merely present. */
-              #tray > .needs-attention {
-              	background-color: #cc6666;
-              }
-            '';
-          };
-
-          pulseaudio = {
-            style = ''
-              #pulseaudio {
-              	color: ${cfg.accentColor};
-              }
-
-              #pulseaudio.muted {
-              	color: #6b6b6b;
-              }
-            '';
-
-            format = "{icon} {volume}%";
-            format-muted = "󰝟 ";
-            tooltip = true;
-            format-icons = {
-              headphone = "󰋋 ";
-              default = [
-                "󰕿 "
-                "󰖀 "
-                "󰕾 "
-              ];
-            };
-            scroll-step = 1;
-            on-click = (lib.getExe' pkgs.pavucontrol "pavucontrol");
-          };
-
-          battery = {
-            # `good` exists so a nearly-full battery can be styled distinctly
-            # from a discharged one. Without it there is no CSS hook for
-            # "charged".
-            states = {
-              good = 80;
-              warning = 30;
-              critical = 15;
-            };
-            format = "{icon} {capacity}%";
-            format-charging = " ⚡{capacity}%";
-
-            # Click to swap capacity for estimated time remaining.
-            format-alt = "{time} {icon}";
-            format-icons = [
-              " "
-              " "
-              " "
-              " "
-              " "
-            ];
-            style = # css
-              ''
-                #battery {
-                	background: transparent;
+              style = ''
+                #workspaces button {
+                	padding: 0 6px;
                 	color: ${cfg.accentColor};
-                	padding-left: 10px;
-                	padding-right: 10px;
-                	border-radius: 6px;
                 }
 
-                #battery.good {
-                color: ${cfg.accentColor};
+                #workspaces button.active {
+                	background-color: rgba(126, 186, 228, 0.2);
                 }
 
-                #battery.warning {
-                	color: #f0c674;
-                }
-
-                #battery.critical {
+                #workspaces button.urgent {
                 	color: #cc6666;
                 }
+              '';
+            };
 
-                /* Blink only when critical AND discharging — a critical battery
-                	 already on the charger is being dealt with. */
-                #battery.critical:not(.charging) {
-                	animation: blink 1s steps(2, start) infinite;
-                }
+            tray = {
+              autoPlace = "left";
+              spacing = 10;
 
-                @keyframes blink {
-                	to {
-                		color: #ffffff;
-                	}
+              style = ''
+                /* An item asking for attention should look different from one
+                   that is merely present. */
+                #tray > .needs-attention {
+                	background-color: #cc6666;
                 }
               '';
-          };
+            };
 
-          clock = {
-            style = ''
-              #clock {
-              	color: ${cfg.accentColor};
-              }
-            '';
+            pulseaudio = {
+              style = ''
+                #pulseaudio {
+                	color: ${cfg.accentColor};
+                }
 
-            format = "{:%Y-%m-%d %H:%M}";
-            tooltip-format = "<tt><small>{calendar}</small></tt>";
-          };
+                #pulseaudio.muted {
+                	color: #6b6b6b;
+                }
+              '';
 
-        }
-        // lib.optionalAttrs cfg.backlight.enable {
-          backlight = {
-            autoPlace = "right";
-            format = "{icon} {percent}%";
-            tooltip-format = "Brightness: {percent}%";
-            scroll-step = 1;
-            format-icons = [
-              ""
-              ""
-              ""
-              ""
-              ""
-              ""
-              ""
-              ""
-              ""
-            ];
+              format = "{icon} {volume}%";
+              format-muted = "󰝟 ";
+              tooltip = true;
+              format-icons = {
+                headphone = "󰋋 ";
+                default = [
+                  "󰕿 "
+                  "󰖀 "
+                  "󰕾 "
+                ];
+              };
+              scroll-step = 1;
+              on-click = lib.getExe' pkgs.pavucontrol "pavucontrol";
+            };
 
-            style = ''
-              #backlight {
-              	color: ${cfg.accentColor};
-              }
-            '';
+            battery = {
+              # `good` exists so a nearly-full battery can be styled distinctly
+              # from a discharged one. Without it there is no CSS hook for
+              # "charged".
+              states = {
+                good = 80;
+                warning = 30;
+                critical = 15;
+              };
+              format = "{icon} {capacity}%";
+              format-charging = " ⚡{capacity}%";
+
+              # Click to swap capacity for estimated time remaining.
+              format-alt = "{time} {icon}";
+              format-icons = [
+                " "
+                " "
+                " "
+                " "
+                " "
+              ];
+              style = # css
+                ''
+                  #battery {
+                  	background: transparent;
+                  	color: ${cfg.accentColor};
+                  	padding-left: 10px;
+                  	padding-right: 10px;
+                  	border-radius: 6px;
+                  }
+
+                  #battery.good {
+                  color: ${cfg.accentColor};
+                  }
+
+                  #battery.warning {
+                  	color: #f0c674;
+                  }
+
+                  #battery.critical {
+                  	color: #cc6666;
+                  }
+
+                  /* Blink only when critical AND discharging — a critical battery
+                  	 already on the charger is being dealt with. */
+                  #battery.critical:not(.charging) {
+                  	animation: blink 1s steps(2, start) infinite;
+                  }
+
+                  @keyframes blink {
+                  	to {
+                  		color: #ffffff;
+                  	}
+                  }
+                '';
+            };
+
+            clock = {
+              style = ''
+                #clock {
+                	color: ${cfg.accentColor};
+                }
+              '';
+
+              format = "{:%Y-%m-%d %H:%M}";
+              tooltip-format = "<tt><small>{calendar}</small></tt>";
+            };
+
           }
-          // lib.optionalAttrs (cfg.backlight.device != "") {
-            device = cfg.backlight.device;
+          // lib.optionalAttrs cfg.backlight.enable {
+            backlight = {
+              autoPlace = "right";
+              format = "{icon} {percent}%";
+              tooltip-format = "Brightness: {percent}%";
+              scroll-step = 1;
+              format-icons = [
+                ""
+                ""
+                ""
+                ""
+                ""
+                ""
+                ""
+                ""
+                ""
+              ];
+
+              style = ''
+                #backlight {
+                	color: ${cfg.accentColor};
+                }
+              '';
+            }
+            // lib.optionalAttrs (cfg.backlight.device != "") {
+              device = cfg.backlight.device;
+            };
           };
         };
       })
@@ -320,4 +323,5 @@ in
       })
     ]
   );
+
 }

@@ -50,7 +50,7 @@ in
   config = lib.mkIf cfg.enable {
     programs.hyprland = {
       enable = true;
-      withUWSM = cfg.withUWSM;
+      inherit (cfg) withUWSM;
       xwayland.enable = true;
     };
 

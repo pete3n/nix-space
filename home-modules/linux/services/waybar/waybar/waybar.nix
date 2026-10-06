@@ -204,8 +204,8 @@ in
 
       settings.mainBar = {
         layer = "top";
-        position = cfg.position;
-        height = cfg.height;
+        inherit (cfg) position;
+        inherit (cfg) height;
 
         # NOT prepended. hyprlandWorkspaces decides whether the widget is
         # DEFINED; where it sits is placement, and mixing the two meant the

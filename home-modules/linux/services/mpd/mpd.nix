@@ -165,7 +165,7 @@ in
     services.mpd = {
       enable = true;
 
-      musicDirectory = cfg.musicDirectory;
+      inherit (cfg) musicDirectory;
 
       extraConfig = ''
         audio_output {

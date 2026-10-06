@@ -2,7 +2,7 @@
 { ... }:
 {
   imports = [
-		./llama-reranker
+    ./llama-reranker
     ./ollama
     ./open-webui
   ];

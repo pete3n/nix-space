@@ -29,7 +29,7 @@ let
     text = builtins.readFile ./aichat-preview.sh;
   };
 
-	# Search previous sessions in a tmux split pain view.
+  # Search previous sessions in a tmux split pain view.
   aichatSearch = pkgs.writeShellApplication {
     name = "aichat-search";
     runtimeInputs = with pkgs; [
@@ -45,7 +45,7 @@ let
     + builtins.readFile ./aichat-search.sh;
   };
 
-	# Build a system context to pass to models.
+  # Build a system context to pass to models.
   aichatCtx = pkgs.writeShellApplication {
     name = "aichat-ctx";
     runtimeInputs = with pkgs; [

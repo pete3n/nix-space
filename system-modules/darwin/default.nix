@@ -2,7 +2,7 @@
 { ... }:
 {
   imports = [
-		./security
-		./services
+    ./security
+    ./services
   ];
 }

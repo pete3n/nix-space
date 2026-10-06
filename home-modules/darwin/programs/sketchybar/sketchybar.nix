@@ -41,11 +41,11 @@ let
     name = "sketchybar-workspace-highlight";
     runtimeInputs = [ pkgs.sketchybar ];
     text = # sh
-      ''
-        ACTIVE_COLOR=${cfg.colors.active}
-        ITEM_COLOR=${cfg.colors.item}
-      ''
-      + builtins.readFile ./workspace-highlight.sh;
+    ''
+      ACTIVE_COLOR=${cfg.colors.active}
+      ITEM_COLOR=${cfg.colors.item}
+    ''
+    + builtins.readFile ./workspace-highlight.sh;
   };
 
   # sketchybar's ARGB hex takes the form 0xAARRGGBB. Options are given as
@@ -160,25 +160,25 @@ in
       extraPackages = lib.optional aerospaceOn pkgs.aerospace;
 
       config = # sh
-        ''
-          BAR_COLOR=${argb cfg.colors.bar}
-          ITEM_COLOR=${argb cfg.colors.item}
-          FONT=${lib.escapeShellArg cfg.font.name}
-          FONT_SIZE=${toString cfg.font.size}
-          HEIGHT=${toString cfg.height}
-          POSITION=${cfg.position}
-          PADDING=${toString cfg.padding}
-          WORKSPACES=${lib.escapeShellArg workspaces}
-          HIGHLIGHT_SCRIPT=${lib.getExe highlight}
-          CLOCK=${if cfg.clock then "1" else "0"}
-          BATTERY=${if cfg.battery then "1" else "0"}
-        ''
-        + builtins.readFile ./sketchybarrc.sh
-        + lib.optionalString (cfg.extraConfig != "") ''
+      ''
+        BAR_COLOR=${argb cfg.colors.bar}
+        ITEM_COLOR=${argb cfg.colors.item}
+        FONT=${lib.escapeShellArg cfg.font.name}
+        FONT_SIZE=${toString cfg.font.size}
+        HEIGHT=${toString cfg.height}
+        POSITION=${cfg.position}
+        PADDING=${toString cfg.padding}
+        WORKSPACES=${lib.escapeShellArg workspaces}
+        HIGHLIGHT_SCRIPT=${lib.getExe highlight}
+        CLOCK=${if cfg.clock then "1" else "0"}
+        BATTERY=${if cfg.battery then "1" else "0"}
+      ''
+      + builtins.readFile ./sketchybarrc.sh
+      + lib.optionalString (cfg.extraConfig != "") ''
 
-          ${cfg.extraConfig}
-          sketchybar --update
-        '';
+        ${cfg.extraConfig}
+        sketchybar --update
+      '';
     };
 
     # The producer side of the workspace event. AeroSpace runs this on every

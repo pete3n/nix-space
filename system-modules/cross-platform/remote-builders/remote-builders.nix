@@ -81,7 +81,7 @@ let
         };
 
         settings = {
-          fallback = cfg.fallback;
+          inherit (cfg) fallback;
           # The builder substitutes its own dependencies rather than the client
           # uploading them. Without it, every store path the build needs is
           # copied over SSH even when the builder could fetch it directly.
@@ -179,7 +179,7 @@ in
         m:
         lib.nameValuePair m.hostName {
           hostNames = [ m.hostName ] ++ m.aliases;
-          publicKey = m.publicKey;
+          inherit (m) publicKey;
         }
       ) remoteMachines
     );

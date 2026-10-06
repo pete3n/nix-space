@@ -36,14 +36,13 @@ let
   elementOn = (config.nixSpace.programs.messaging.element or null) != null;
   signalOn = (config.nixSpace.programs.messaging.signal or null) != null;
 
-  bind =
-    mods: key: cmd: {
-      inherit mods key;
-      action = {
-        type = "exec";
-        inherit cmd;
-      };
+  bind = mods: key: cmd: {
+    inherit mods key;
+    action = {
+      type = "exec";
+      inherit cmd;
     };
+  };
 in
 {
   options.nixSpace.hyprdesktop.keybinds = {
@@ -56,75 +55,74 @@ in
         (bind [ "$mainMod" ] "F1" "rofi-help-menu")
       ];
 
-      settings.menu.entries.apps =
-        [
-          # Base entries, restated — see the header.
-          {
-            desc = "Terminal";
-            menuKey = "q";
-            hyprBind = bind [ "$mainMod" ] "q" terminal;
-          }
-          {
-            desc = "Run";
-            menuKey = "r";
-            hyprBind = bind [ "$mainMod" ] "r" launcher;
-          }
-          {
-            desc = "Clipboard History";
-            menuKey = "h";
-            cmd = "${lib.getExe pkgs.cliphist} list | ${dmenu} | ${lib.getExe pkgs.cliphist} decode | wl-copy";
-          }
+      settings.menu.entries.apps = [
+        # Base entries, restated — see the header.
+        {
+          desc = "Terminal";
+          menuKey = "q";
+          hyprBind = bind [ "$mainMod" ] "q" terminal;
+        }
+        {
+          desc = "Run";
+          menuKey = "r";
+          hyprBind = bind [ "$mainMod" ] "r" launcher;
+        }
+        {
+          desc = "Clipboard History";
+          menuKey = "h";
+          cmd = "${lib.getExe pkgs.cliphist} list | ${dmenu} | ${lib.getExe pkgs.cliphist} decode | wl-copy";
+        }
 
-          # Bundle additions with no module to gate on. rofi is enabled by
-          # the bundle itself, so these are safe here.
-          {
-            desc = "Calculator";
-            menuKey = "c";
-            cmd = "rofi -show-icons -combi-modi drun,run -show calc";
-          }
-          {
-            desc = "eMoji Picker";
-            menuKey = "m";
-            cmd = "rofi -show-icons -combi-modi drun,run -show emoji";
-          }
-        ]
-        ++ lib.optional elementOn {
-          desc = "ElementDesktop";
-          menuKey = "e";
-          cmd = "element-desktop";
+        # Bundle additions with no module to gate on. rofi is enabled by
+        # the bundle itself, so these are safe here.
+        {
+          desc = "Calculator";
+          menuKey = "c";
+          cmd = "rofi -show-icons -combi-modi drun,run -show calc";
         }
-        ++ lib.optional firefoxOn {
-          desc = "Firefox";
-          menuKey = "f";
-          cmd = "firefox";
+        {
+          desc = "eMoji Picker";
+          menuKey = "m";
+          cmd = "rofi -show-icons -combi-modi drun,run -show emoji";
         }
-        ++ lib.optional onlyofficeOn {
-          desc = "OnlyOffice";
-          menuKey = "o";
-          cmd = "onlyoffice-desktopeditors";
-        }
-        ++ lib.optional signalOn {
-          desc = "SignalDesktop";
-          menuKey = "s";
-          # No --use-tray-icon: the overlay bakes it into the wrapper, so the
-          # bare command is what the desktop file runs too.
-          cmd = "signal-desktop";
-        }
-        ++ lib.optional tmuxOn {
-          desc = "Tmux";
-          menuKey = "t";
-          hyprBind = bind [ "$mainMod" ] "t" "${terminal} -e tmux new-session -A -s main";
-        }
-        ++ lib.optional oathGuiOn {
-          desc = "yUbikey Oath";
-          menuKey = "u";
-          hyprBind = bind [ "$mainMod" ] "u" "yubioath-flutter";
-        }
-        ++ lib.optional yaziOn {
-          desc = "Yazi";
-          menuKey = "y";
-          hyprBind = bind [ "$mainMod" ] "y" "${terminal} -e yazi";
-        };
+      ]
+      ++ lib.optional elementOn {
+        desc = "ElementDesktop";
+        menuKey = "e";
+        cmd = "element-desktop";
+      }
+      ++ lib.optional firefoxOn {
+        desc = "Firefox";
+        menuKey = "f";
+        cmd = "firefox";
+      }
+      ++ lib.optional onlyofficeOn {
+        desc = "OnlyOffice";
+        menuKey = "o";
+        cmd = "onlyoffice-desktopeditors";
+      }
+      ++ lib.optional signalOn {
+        desc = "SignalDesktop";
+        menuKey = "s";
+        # No --use-tray-icon: the overlay bakes it into the wrapper, so the
+        # bare command is what the desktop file runs too.
+        cmd = "signal-desktop";
+      }
+      ++ lib.optional tmuxOn {
+        desc = "Tmux";
+        menuKey = "t";
+        hyprBind = bind [ "$mainMod" ] "t" "${terminal} -e tmux new-session -A -s main";
+      }
+      ++ lib.optional oathGuiOn {
+        desc = "yUbikey Oath";
+        menuKey = "u";
+        hyprBind = bind [ "$mainMod" ] "u" "yubioath-flutter";
+      }
+      ++ lib.optional yaziOn {
+        desc = "Yazi";
+        menuKey = "y";
+        hyprBind = bind [ "$mainMod" ] "y" "${terminal} -e yazi";
+      };
     };
   };
 }

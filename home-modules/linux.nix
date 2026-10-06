@@ -21,7 +21,7 @@ let
     awesome-wm = [ ./linux/awesome-wm ];
     git = [ ./git ];
     gpg-user = [ ./gpg ];
-    hyprdesktop = [ ./linux/hyprland/hyprdesktop/ ];
+    hyprdesktop = [ ./linux/environment/hyprdesktop ];
     hyprland = [ ./linux/hyprland ];
     laptop = [ ./linux/laptop ];
     media-creation = [ ./media-creation ];
@@ -31,7 +31,7 @@ let
     sdr = [ ./sdr ];
     p22 = [ ./p22 ];
     yubi-u2f = [ ./linux/yubikey/u2f ];
-  	yubi-age-user = [ ./security/yubikey ];
+    yubi-age-user = [ ./security/yubikey ];
   };
 
   # Modules that are loaded only if the complete list of tags are matched.

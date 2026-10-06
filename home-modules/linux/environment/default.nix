@@ -3,7 +3,7 @@
 {
   imports = [
     ./kde
-		./hyprdesktop
+    ./hyprdesktop
     ./plasmadesktop
     ./theme
   ];

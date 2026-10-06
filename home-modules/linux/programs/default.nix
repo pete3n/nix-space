@@ -4,10 +4,10 @@
 }:
 {
   imports = [
-		./ai
-		./crypto
+    ./ai
+    ./crypto
     ./gaming
     ./media-creation
-		./messaging
+    ./messaging
   ];
 }

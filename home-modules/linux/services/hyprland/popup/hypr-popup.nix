@@ -1,4 +1,4 @@
-# hypr-popup module. 
+# hypr-popup module.
 #
 # Enableds querying and closing class-tagged popup windows.
 {

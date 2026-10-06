@@ -92,13 +92,11 @@ let
           badTags != [ ]
         ) "invalid tag(s): ${lib.concatStringsSep ", " badTags} (add to tag-registry.nix to use)"
 
-        ++
-          lib.optional badArchetype
-            "unknown archetype '${showVal resolvedAttrs.archetype}'. Must be one of: ${lib.concatStringsSep ", " self.archetype.valid}"
+        ++ lib.optional badArchetype "unknown archetype '${showVal resolvedAttrs.archetype}'. Must be one of: ${lib.concatStringsSep ", " self.archetype.valid}"
 
-        ++ lib.optional (
-          serverDesktopTags != [ ]
-        ) "server archetype is headless but carries desktop tag(s): ${lib.concatStringsSep ", " serverDesktopTags}"
+        ++
+          lib.optional (serverDesktopTags != [ ])
+            "server archetype is headless but carries desktop tag(s): ${lib.concatStringsSep ", " serverDesktopTags}"
 
         # chassis errors
         ++

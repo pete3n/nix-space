@@ -137,7 +137,7 @@ in
     }) ucfg.users;
 
     security.pam.u2f.settings = {
-      origin = ucfg.origin;
+      inherit (ucfg) origin;
       appid = if ucfg.appid != null then ucfg.appid else ucfg.origin;
       inherit (ucfg) cue;
     }
