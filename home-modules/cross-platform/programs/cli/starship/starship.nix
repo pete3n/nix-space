@@ -1,6 +1,10 @@
 # starship - cross-shell prompt module.
 #
 # Integrates with enabled shells.
+
+# TODO: Enable prompt update from Nix shell
+# $SHLVL seems to be useful for determining nesting (Tmux default appears to be 4?)
+# ghostty vty is 2, and pty/console is 1
 {
   config,
   lib,
