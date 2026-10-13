@@ -68,6 +68,11 @@ in
           hyprBind = bind [ "$mainMod" ] "r" launcher;
         }
         {
+          desc = "Waybar toggle";
+          menuKey = "w";
+          hyprBind = bind [ "$mainMod" ] "w" "pkill -SIGUSR1 waybar";
+        }
+        {
           desc = "Clipboard History";
           menuKey = "h";
           cmd = "${lib.getExe pkgs.cliphist} list | ${dmenu} | ${lib.getExe pkgs.cliphist} decode | wl-copy";
