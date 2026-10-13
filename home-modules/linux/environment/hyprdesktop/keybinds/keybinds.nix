@@ -70,7 +70,7 @@ in
         {
           desc = "Waybar toggle";
           menuKey = "w";
-          hyprBind = bind [ "$mainMod" ] "w" "${lib.getExe pkgs.killall} -SIGUSR1 waybar";
+          hyprBind = bind [ "$mainMod" ] "w" "${lib.getExe pkgs.unixtools.killall} -SIGUSR1 waybar";
         }
         {
           desc = "Clipboard History";
