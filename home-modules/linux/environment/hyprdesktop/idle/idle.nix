@@ -28,6 +28,21 @@ let
   loginctl = "${pkgs.systemd}/bin/loginctl";
 
   displayArgs = lib.optionalString (cfg.backlightDevice != "") " -d ${cfg.backlightDevice}";
+
+  # Replaces a bare `dpms enable`, which can leave the screen dark for good
+  # after a suspend. The script header explains why.
+  # hyprctl is deliberately not a runtimeInput, for the reason given above;
+  # writeShellApplication keeps the session PATH after these.
+  displayWake = pkgs.writeShellApplication {
+    name = "hypr-display-wake";
+    runtimeInputs = with pkgs; [
+      coreutils
+      jq
+      procps
+    ];
+    text = builtins.readFile ./hypr-display-wake.sh;
+  };
+  displayWakeBin = "${displayWake}/bin/hypr-display-wake";
 in
 {
   options.nixSpace.hyprdesktop.idle = {
@@ -169,7 +184,9 @@ in
         general = {
           # Without this the first keypress after resume only wakes the
           # display and is swallowed, so everything needs pressing twice.
-          after_sleep_cmd = "${hyprctl} dispatch 'hl.dsp.dpms({ action = \"enable\" })'";
+          # The 1 second settle covers logind handing the display back just
+          # after the VT switch.
+          after_sleep_cmd = "${displayWakeBin} 1";
 
           # The guard against a second hyprlock. Everything that locks goes
           # through loginctl so it lands here rather than around it.
@@ -212,7 +229,10 @@ in
 
             # Restore brightness alongside the display: the dim listener's
             # on-resume may have already fired, so nothing else would.
-            on-resume = "${hyprctl} dispatch 'hl.dsp.dpms({ action = \"enable\" })' && ${brightnessctl}${displayArgs} -r";
+            # Also through displayWake: activity during a suspend can fire
+            # this while the console is on VT 63, which is how the display
+            # got stuck dark on 2026-11-11.
+            on-resume = "${displayWakeBin} && ${brightnessctl}${displayArgs} -r";
           }
           {
             timeout = cfg.suspendTimeout;
