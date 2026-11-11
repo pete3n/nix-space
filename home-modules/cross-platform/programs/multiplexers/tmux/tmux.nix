@@ -88,6 +88,22 @@ in
       '';
     };
 
+    refreshHyprlandEnv = lib.mkOption {
+      type = lib.types.bool;
+      default = pkgs.stdenv.hostPlatform.isLinux;
+      defaultText = lib.literalMD "`true` on Linux, `false` otherwise.";
+      description = ''
+        Keep shells inside tmux pointed at the running Hyprland.
+
+        tmux outlives Hyprland. Without this, every shell open across a
+        Hyprland restart keeps the old HYPRLAND_INSTANCE_SIGNATURE, and
+        hyprctl in those shells fails to connect until the pane is closed.
+
+        Adds the variables to update-environment and installs a prompt hook
+        that re-reads them from tmux when the current instance is gone.
+      '';
+    };
+
     sshRename = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -176,6 +192,9 @@ in
     # Written alongside the shared functions rather than into initExtra, so
     # they are real files shellcheck can read.
     xdg.configFile = lib.mkMerge [
+      (lib.mkIf cfg.refreshHyprlandEnv {
+        "shell/tmux-hypr-env.sh".source = ./hypr-env.sh;
+      })
       (lib.mkIf cfg.sshRename {
         "shell/tmux-ssh-rename.sh".source = ./ssh-rename.sh;
       })
@@ -185,6 +204,17 @@ in
     ];
 
     nixSpace.programs.shells.initExtra = lib.mkMerge [
+      (lib.mkIf cfg.refreshHyprlandEnv ''
+        [ -r "${config.xdg.configHome}/shell/tmux-hypr-env.sh" ] \
+          && . "${config.xdg.configHome}/shell/tmux-hypr-env.sh"
+
+        if [ -n "''${BASH_VERSION:-}" ]; then
+          PROMPT_COMMAND="''${PROMPT_COMMAND:+''${PROMPT_COMMAND}; }_ns_tmux_hypr_env"
+        elif [ -n "''${ZSH_VERSION:-}" ]; then
+          precmd_functions+=(_ns_tmux_hypr_env)
+        fi
+      '')
+
       (lib.mkIf cfg.sshRename ''
         [ -r "${config.xdg.configHome}/shell/tmux-ssh-rename.sh" ] \
           && . "${config.xdg.configHome}/shell/tmux-ssh-rename.sh"
@@ -264,7 +294,13 @@ in
       ];
 
       extraConfig =
-        lib.optionalString cfg.renumberWindows "set -g renumber-windows on\n"
+        lib.optionalString cfg.refreshHyprlandEnv ''
+          # Record the new Hyprland's values when a client attaches from it,
+          # so new panes start with them. A name already in the list is harmless.
+          set -ga update-environment HYPRLAND_INSTANCE_SIGNATURE
+          set -ga update-environment WAYLAND_DISPLAY
+        ''
+        + lib.optionalString cfg.renumberWindows "set -g renumber-windows on\n"
         + lib.optionalString (cfg.listKeysBinding != null) "bind ${cfg.listKeysBinding} list-keys\n"
         + lib.optionalString (cfg.zenMode != null) ''
           # Toggles on the status bar
