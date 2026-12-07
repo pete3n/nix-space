@@ -126,7 +126,7 @@ in
       helpMenu
     ];
 
-    programs.rofi = {
+    programs.rofi.settings = {
       enable = true;
       cycle = true;
       location = "center";
