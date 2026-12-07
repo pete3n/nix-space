@@ -126,7 +126,7 @@ in
       helpMenu
     ];
 
-    programs.rofi.settings = {
+    programs.rofi = {
       enable = true;
       cycle = true;
       location = "center";
@@ -139,7 +139,7 @@ in
       xoffset = 0;
       yoffset = -20;
 
-      extraConfig = {
+      settings = {
         show-icons = true;
 
         # Escape and the launcher key itself, so the same keypress that opens
