@@ -19,6 +19,14 @@ in
   options.nixSpace.programs.remote = {
     enable = lib.mkEnableOption "remote desktop clients";
 
+    localsend = lib.mkOption {
+      type = lib.types.nullOr lib.types.package;
+      default = null;
+      example = lib.literalExpression "pkgs.localsend";
+      description = ''
+        Localsend graphical file share utility.
+      '';
+    };
     remmina = lib.mkOption {
       type = lib.types.nullOr lib.types.package;
       default = null;
