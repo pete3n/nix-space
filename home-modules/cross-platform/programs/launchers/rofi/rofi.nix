@@ -128,18 +128,18 @@ in
 
     programs.rofi = {
       enable = true;
-      cycle = true;
-      location = "center";
       inherit (cfg) plugins;
-
       inherit (cfg) theme;
 
-      # A small upward offset: centred vertically looks low, because the eye
-      # treats the visual centre as above the geometric one.
-      xoffset = 0;
-      yoffset = -20;
-
       settings = {
+        location = "center";
+
+        # A small upward offset: centred vertically looks low, because the eye
+        # treats the visual centre as above the geometric one.
+        xoffset = 0;
+        yoffset = -20;
+
+        cycle = true;
         show-icons = true;
 
         # Escape and the launcher key itself, so the same keypress that opens
