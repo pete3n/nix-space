@@ -92,8 +92,8 @@ in
       };
       package = lib.mkOption {
         type = lib.types.package;
-        default = pkgs.libreoffice-fresh;
-        defaultText = lib.literalExpression "pkgs.libreoffice-fresh";
+        default = pkgs.libreoffice;
+        defaultText = lib.literalExpression "pkgs.libreoffice";
         example = lib.literalExpression "pkgs.libreoffice";
         description = ''
           Which LibreOffice branch to install. `fresh` tracks current
