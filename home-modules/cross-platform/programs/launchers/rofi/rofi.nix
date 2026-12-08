@@ -132,7 +132,7 @@ in
       inherit (cfg) theme;
 
       settings = {
-        location = "center";
+        location = 0; # 0 = center
 
         # A small upward offset: centred vertically looks low, because the eye
         # treats the visual centre as above the geometric one.
