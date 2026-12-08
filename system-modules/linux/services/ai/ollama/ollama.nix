@@ -258,7 +258,7 @@ in
     {
       services.ollama = {
         enable = true;
-        models = cfg.modelPath;
+        modelsDir = cfg.modelPath;
         inherit (cfg) package host port;
 
         # Static user/group so extra instances can share the model store.
