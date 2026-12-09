@@ -167,8 +167,9 @@ in
         Hyprland name of the internal panel, or "auto" to detect it.
 
         Auto-detection matches an eDP- or LVDS- prefix, then falls back to a
-        lone disabled monitor. The result is cached, because a disabled panel
-        does not appear in hyprctl output.
+        lone disabled monitor. It runs again on every lid event, because
+        connector names can change across kernel or driver updates. The last
+        answer is cached only for when Hyprland cannot be reached.
       '';
     };
 

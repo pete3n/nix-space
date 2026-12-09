@@ -69,16 +69,18 @@ get_internal() {
 		return 0
 	fi
 
-	# Trust the cache unconditionally: a disabled panel does not appear in
-	# hyprctl output, so re-detecting while docked would fail and lose the name
-	# needed to re-enable it. The daemon writes this file; the suspend blocker
-	# reads it, which is the main practical gain from sharing this code.
-	_cached="$(cat "${int_display_file}" 2>/dev/null || true)"
-	if [ -n "${_cached}" ]; then
-		printf '%s\n' "${_cached}"
-		return 0
-	fi
-
+	# Ask Hyprland first, and use the cache only when it cannot answer.
+	#
+	# Connector names are not stable: a kernel or driver update can renumber
+	# them (on silver16 the 26.11 upgrade turned eDP-1 into eDP-2). Trusting
+	# the cache first meant a stale name was used forever, and because
+	# Hyprland accepts monitor rules for outputs that do not exist, every
+	# disable "succeeded" while the real panel stayed on.
+	#
+	# Re-detecting while docked is safe: `monitors all` still lists the panel
+	# after it has been disabled, so the name needed to re-enable it is not
+	# lost. The cache covers the compositor being unreachable, and lets the
+	# suspend blocker share the daemon's answer.
 	_detected="$(detect_internal 2>/dev/null || true)"
 	if [ -n "${_detected}" ]; then
 		printf '%s\n' "${_detected}" > "${int_display_file}"
@@ -86,7 +88,23 @@ get_internal() {
 		return 0
 	fi
 
+	_cached="$(cat "${int_display_file}" 2>/dev/null || true)"
+	if [ -n "${_cached}" ]; then
+		printf '%s\n' "${_cached}"
+		return 0
+	fi
+
 	return 1
+}
+
+# True when Hyprland knows an output by this name, enabled or disabled.
+#
+# Needed because `hyprctl eval "hl.monitor({ output = ... })"` replies "ok"
+# for a name that matches nothing, so its answer alone cannot tell a real
+# change from a no-op.
+monitor_exists() {
+	hyprctl monitors all -j 2>/dev/null \
+		| jq -e --arg name "${1}" 'any(.[]; .name == $name)' >/dev/null 2>&1
 }
 
 # Prints connected|none|unknown, given the resolved panel name in int_display.

@@ -79,6 +79,10 @@ disable_internal() {
 		log "cannot disable internal display: name unknown"
 		return 0
 	fi
+	if ! monitor_exists "${int_display}"; then
+		log "cannot disable internal display: Hyprland has no output named ${int_display}"
+		return 0
+	fi
 	log "disabling internal display: ${int_display}"
 
 	# The flag is written only on success. It records what the display state
@@ -97,12 +101,15 @@ enable_internal() {
 		log "cannot enable internal display: name unknown"
 		return 0
 	fi
-	log "enabling internal display: ${int_display}"
-
 	# The flag is cleared unconditionally, unlike the disable case. A stale flag
 	# after a failed enable would make startup restore re-disable a panel the
 	# user is trying to get back.
-	apply_monitor "hl.monitor({ output = '${int_display}', disabled = false })" || true
+	if monitor_exists "${int_display}"; then
+		log "enabling internal display: ${int_display}"
+		apply_monitor "hl.monitor({ output = '${int_display}', disabled = false })" || true
+	else
+		log "cannot enable internal display: Hyprland has no output named ${int_display}"
+	fi
 	rm -f "${int_display_disabled_file}"
 }
 
@@ -279,6 +286,12 @@ while true; do
 		# would log the same skip on every poll.
 		if read_event_file "${_file}"; then
 			log "parsed: event=${event} extPower=${ext_power}"
+
+			# Resolve the panel name per event, not once at startup, so a name
+			# that changes while the agent runs is still picked up. Keep the
+			# old name if detection fails rather than dropping to nothing.
+			int_display="$(get_internal 2>/dev/null || printf '%s\n' "${int_display}")"
+
 			case "${event}" in
 				lidClosed) handle_lid_closed ;;
 				lidOpened) handle_lid_opened ;;
