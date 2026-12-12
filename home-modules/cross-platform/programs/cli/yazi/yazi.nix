@@ -70,11 +70,15 @@ let
 
   # Store paths, not bare names: yazi launched from a compositor keybind
   # inherits the session environment, not a shell's PATH.
+  #
+  # %s is where yazi puts the selected files, already quoted, so it is not
+  # wrapped in quotes here. Newer yazi no longer fills in the shell's "$@";
+  # with it, VLC and the PDF viewer opened with no file loaded.
   documentOpeners =
     lib.optionalAttrs (pdfViewer != null) {
       pdf = [
         {
-          run = ''${lib.getExe pdfViewer} "$@"'';
+          run = "${lib.getExe pdfViewer} %s";
           orphan = true;
           desc = "PDF viewer";
         }
@@ -83,7 +87,7 @@ let
     // lib.optionalAttrs (videoPlayer != null) {
       video = [
         {
-          run = ''${lib.getExe videoPlayer} "$@"'';
+          run = "${lib.getExe videoPlayer} %s";
           orphan = true;
           desc = "Video player";
         }
@@ -234,7 +238,7 @@ in
         {
           pdf = [
             {
-              run = "okular \"$@\"";
+              run = "okular %s";
               orphan = true;
               desc = "Okular";
             }
