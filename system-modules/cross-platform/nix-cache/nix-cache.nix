@@ -75,12 +75,16 @@ in
 
     connectTimeout = lib.mkOption {
       type = lib.types.int;
-      default = 2;
+      default = 3;
       description = ''
-        Seconds before giving up on a substituter connection.
+        Seconds before giving up on a substituter connection. This includes
+        looking up the host name, not just connecting.
 
-        Kept short so an unreachable local cache costs two seconds rather than
-        stalling every build. Raise it if a substituter is across a slow link.
+        Short enough that an unreachable local cache doesn't stall every
+        build, but not so short that one slow DNS answer counts as a failure:
+        after a few failures in a row Nix disables the substituter for the
+        rest of the run. Away from home a .lan name fails to resolve at once,
+        so the longer limit costs nothing there.
       '';
     };
 
