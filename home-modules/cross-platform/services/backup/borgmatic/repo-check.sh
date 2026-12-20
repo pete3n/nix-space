@@ -2,9 +2,9 @@
 # Report whether the configured borg repositories exist.
 #
 # This does not create a repository. A borg repo must be initialised before
-# borgmatic can use it. If the repo location is a network mount, `borg init` 
-# will succeed even if the mountpoint is down and create a second empty 
-# repository there. When the mount returns, the real one is shadowed and backups 
+# borgmatic can use it. If the repo location is a network mount, `borg init`
+# will succeed even if the mountpoint is down and create a second empty
+# repository there. When the mount returns, the real one is shadowed and backups
 # silently go to the wrong place, with the archive history apparently gone.
 #
 set -eu

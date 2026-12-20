@@ -131,16 +131,16 @@ run_cmd_list() {
 }
 
 store_open_cmds() {
-	: > "${open_cmds_file}"
+	: >"${open_cmds_file}"
 	for _cmd in "$@"; do
-		printf '%s\n' "${_cmd}" >> "${open_cmds_file}"
+		printf '%s\n' "${_cmd}" >>"${open_cmds_file}"
 	done
 }
 
 run_stored_open_cmds() {
 	[ -r "${open_cmds_file}" ] || return 0
-	mapfile -t _stored_cmds < "${open_cmds_file}"
-	: > "${open_cmds_file}"
+	mapfile -t _stored_cmds <"${open_cmds_file}"
+	: >"${open_cmds_file}"
 	run_cmd_list "${_stored_cmds[@]}"
 }
 
@@ -154,7 +154,7 @@ read_event_file() {
 			event) event="${_value}" ;;
 			extPower) ext_power="${_value}" ;;
 		esac
-	done < "${1}"
+	done <"${1}"
 	[ -n "${event}" ]
 }
 
@@ -164,7 +164,10 @@ check_conds() {
 		case "${_cond}" in
 			extPower) [ "${ext_power}" = "1" ] || return 1 ;;
 			extDisplay) [ "${ext_display}" = "1" ] || return 1 ;;
-			*) log "unknown cond ${_cond}; treating as unmet"; return 1 ;;
+			*)
+				log "unknown cond ${_cond}; treating as unmet"
+				return 1
+				;;
 		esac
 	done
 	return 0
@@ -205,7 +208,7 @@ handle_lid_closed() {
 				_open_cmds=()
 				;;
 		esac
-	done < "${RULES_FILE}"
+	done <"${RULES_FILE}"
 
 	if [ "${_matched}" -eq 0 ]; then
 		log "lidClosed matched cond=[${_conds[*]}]"
@@ -234,7 +237,7 @@ wait_for_event_dir || exit 1
 
 log "starting; eventDir=${EVENT_DIR} poll=${POLL_INTERVAL_SECONDS}"
 
-[ -e "${open_cmds_file}" ] || : > "${open_cmds_file}"
+[ -e "${open_cmds_file}" ] || : >"${open_cmds_file}"
 
 int_display="$(get_internal 2>/dev/null || true)"
 if [ -z "${int_display}" ]; then
@@ -301,7 +304,7 @@ while true; do
 		fi
 
 		last_seen="${_base}"
-		printf '%s\n' "${last_seen}" > "${last_seen_file}"
+		printf '%s\n' "${last_seen}" >"${last_seen_file}"
 	done
 
 	sleep "${POLL_INTERVAL_SECONDS}"

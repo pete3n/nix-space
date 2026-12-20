@@ -113,7 +113,7 @@ process_event() {
 			"Starting in ${_offset} minute(s) at ${_start_fmt}" \
 			|| true
 
-		printf '%s\n' "${_uid}" > "${_marker}"
+		printf '%s\n' "${_uid}" >"${_marker}"
 	done
 }
 

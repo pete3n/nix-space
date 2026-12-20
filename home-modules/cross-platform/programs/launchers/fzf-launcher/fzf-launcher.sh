@@ -53,8 +53,7 @@ if ! [ -f "${PROFILE_BIN}/${selection}" ] \
 	&& ! [ -L "${PROFILE_BIN}/${selection}" ] \
 	&& ! [ -d "/Applications/${selection}.app" ] \
 	&& ! [ -d "/System/Applications/${selection}.app" ] \
-	&& ! [ -d "$HOME/Applications/Home Manager Apps/${selection}.app" ]
-then
+	&& ! [ -d "$HOME/Applications/Home Manager Apps/${selection}.app" ]; then
 	cmd="${selection%% *}"
 	case "${selection}" in
 		*' '*) args="${selection#* }" ;;

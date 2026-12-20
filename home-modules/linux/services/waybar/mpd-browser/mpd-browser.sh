@@ -342,6 +342,6 @@ while :; do
 		"Queue") queue_menu ;;
 		"Playlist") playlist_menu ;;
 		"Search") search_menu ;;
-		"Close"|"") exit 0 ;;
+		"Close" | "") exit 0 ;;
 	esac
 done

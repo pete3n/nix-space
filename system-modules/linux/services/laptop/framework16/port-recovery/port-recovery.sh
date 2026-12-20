@@ -49,7 +49,7 @@ resolve_by_connector() {
 resolve_by_slot_map() {
 	for _key in "${!SLOT_TYPEC_PORT[@]}"; do
 		case "${1}" in
-			"${_key}"|"${_key}".*)
+			"${_key}" | "${_key}".*)
 				printf '%s\n' "${SLOT_TYPEC_PORT[${_key}]}"
 				return 0
 				;;
@@ -136,14 +136,14 @@ boot_check() {
 
 		# Share the lock and cooldown stamp with the remove-event instances.
 		mkdir -p "${STATE_DIR}"
-		exec 9> "${STATE_DIR}/controller-${controller}.lock"
+		exec 9>"${STATE_DIR}/controller-${controller}.lock"
 		flock 9
 		if [ "${DRY_RUN}" = "true" ]; then
 			log "dry run: would cycle PD controller ${controller} (no partner on Type-C ports ${_ports})"
 			continue
 		fi
 		log "controller ${controller}: no partner on Type-C ports ${_ports}; cycling in case it missed its cards"
-		date +%s > "${STATE_DIR}/controller-${controller}.last"
+		date +%s >"${STATE_DIR}/controller-${controller}.last"
 		if ! cycle "${CYCLE_GAP_SECONDS}"; then
 			_status=1
 			continue
@@ -172,9 +172,15 @@ print_slot_keys() {
 }
 
 case "${1:-}" in
-	--slot-keys) print_slot_keys; exit 0 ;;
-	--boot-check) boot_check; exit $? ;;
-	""|-*)
+	--slot-keys)
+		print_slot_keys
+		exit 0
+		;;
+	--boot-check)
+		boot_check
+		exit $?
+		;;
+	"" | -*)
 		printf 'usage: fw16-pd-port-recovery <usb-device> | --slot-keys | --boot-check\n' >&2
 		exit 2
 		;;
@@ -223,7 +229,7 @@ fi
 # Serialize per controller: a hub full of devices produces one remove event
 # each, and only the first should act.
 mkdir -p "${STATE_DIR}"
-exec 9> "${STATE_DIR}/controller-${controller}.lock"
+exec 9>"${STATE_DIR}/controller-${controller}.lock"
 flock 9
 if present; then
 	log "${dev} is back (another instance cycled controller ${controller}); nothing to do"
@@ -243,7 +249,7 @@ if [ "${DRY_RUN}" = "true" ]; then
 fi
 
 log "${dev} still absent on Type-C port ${typec_port}; cycling PD controller ${controller}"
-printf '%s\n' "${now}" > "${STATE_DIR}/controller-${controller}.last"
+printf '%s\n' "${now}" >"${STATE_DIR}/controller-${controller}.last"
 cycle "${CYCLE_GAP_SECONDS}" || exit 1
 if wait_for_device; then
 	log "${dev} is back after cycling controller ${controller}"

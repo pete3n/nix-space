@@ -25,7 +25,7 @@ cond_met() {
 # Returns 0 when every condition in one space-separated list holds. An empty
 # list never matches.
 list_met() {
-	read -ra _conds <<< "${1}"
+	read -ra _conds <<<"${1}"
 	[ "${#_conds[@]}" -gt 0 ] || return 1
 	for _cond in "${_conds[@]}"; do
 		cond_met "${_cond}" || return 1

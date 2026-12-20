@@ -9,7 +9,7 @@
 workspace="${NAME#space.}"
 
 if [ "${AEROSPACE_FOCUSED_WORKSPACE:-}" = "${workspace}" ]; then
-  sketchybar --set "${NAME}" icon.color="${ACTIVE_COLOR}"
+	sketchybar --set "${NAME}" icon.color="${ACTIVE_COLOR}"
 else
-  sketchybar --set "${NAME}" icon.color="${ITEM_COLOR}"
+	sketchybar --set "${NAME}" icon.color="${ITEM_COLOR}"
 fi

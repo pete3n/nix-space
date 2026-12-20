@@ -1,23 +1,23 @@
 # shellcheck disable=SC2148
 usage() {
 	cat >&2 <<-'EOF'
-	usage: hypr-popup <command> CLASS...
+		usage: hypr-popup <command> CLASS...
 
-	  is-open CLASS...   exit 0 if ANY named class has a window
-	  count CLASS...     print the total number of matching windows
-	  close CLASS...     close every window matching the named classes
+		  is-open CLASS...   exit 0 if ANY named class has a window
+		  count CLASS...     print the total number of matching windows
+		  close CLASS...     close every window matching the named classes
 
-	Geometry is NOT handled here — a window rule matching the class does
-	that, before the window is mapped.
+		Geometry is NOT handled here — a window rule matching the class does
+		that, before the window is mapped.
 
-	Toggling is left to the caller so a popup made of several windows (a
-	visualiser plus its album art) opens and closes as a unit:
+		Toggling is left to the caller so a popup made of several windows (a
+		visualiser plus its album art) opens and closes as a unit:
 
-	  if hypr-popup is-open mpd-vis mpd-art; then
-	    hypr-popup close mpd-vis mpd-art
-	  else
-	    launch both
-	  fi
+		  if hypr-popup is-open mpd-vis mpd-art; then
+		    hypr-popup close mpd-vis mpd-art
+		  else
+		    launch both
+		  fi
 	EOF
 }
 
@@ -57,7 +57,7 @@ count_windows() {
 	" 2>/dev/null)" || _out=""
 
 	case "${_out}" in
-		""|*[!0-9]*) printf '0\n' ;;
+		"" | *[!0-9]*) printf '0\n' ;;
 		*) printf '%s\n' "${_out}" ;;
 	esac
 }
@@ -102,7 +102,7 @@ case "${cmd}" in
 	is-open) [ "$(count_windows "$@")" -gt 0 ] || exit 1 ;;
 	count) count_windows "$@" ;;
 	close) close_windows "$@" ;;
-	""|-h|--help)
+	"" | -h | --help)
 		usage
 		exit 0
 		;;

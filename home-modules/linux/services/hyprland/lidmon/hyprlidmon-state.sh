@@ -83,7 +83,7 @@ get_internal() {
 	# suspend blocker share the daemon's answer.
 	_detected="$(detect_internal 2>/dev/null || true)"
 	if [ -n "${_detected}" ]; then
-		printf '%s\n' "${_detected}" > "${int_display_file}"
+		printf '%s\n' "${_detected}" >"${int_display_file}"
 		printf '%s\n' "${_detected}"
 		return 0
 	fi
@@ -124,8 +124,7 @@ check_external_disp() {
 
 	if printf '%s' "${_mons}" | jq -e --arg i "${int_display}" \
 		'[ .[] | select(.disabled == false and .name != $i) ] | length > 0' \
-		>/dev/null 2>&1
-	then
+		>/dev/null 2>&1; then
 		printf 'connected\n'
 	else
 		printf 'none\n'
@@ -136,7 +135,7 @@ check_external_disp() {
 check_power() {
 	for _online_file in /sys/class/power_supply/*/online; do
 		[ -r "${_online_file}" ] || continue
-		read -r _online < "${_online_file}" || continue
+		read -r _online <"${_online_file}" || continue
 		if [ "${_online}" = "1" ]; then
 			printf 'extPower\n'
 			return 0
@@ -148,7 +147,7 @@ check_power() {
 	# AC entry.
 	for _type_file in /sys/class/power_supply/*/type; do
 		[ -r "${_type_file}" ] || continue
-		read -r _type < "${_type_file}" || continue
+		read -r _type <"${_type_file}" || continue
 		if [ "${_type}" = "Battery" ]; then
 			printf 'onBattery\n'
 			return 0
@@ -162,9 +161,12 @@ check_power() {
 check_lid() {
 	for _state_file in /proc/acpi/button/lid/*/state; do
 		[ -r "${_state_file}" ] || continue
-		read -r _ _state < "${_state_file}" || continue
+		read -r _ _state <"${_state_file}" || continue
 		case "${_state}" in
-			open|closed) printf '%s\n' "${_state}"; return 0 ;;
+			open | closed)
+				printf '%s\n' "${_state}"
+				return 0
+				;;
 		esac
 	done
 	printf 'unknown\n'

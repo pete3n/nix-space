@@ -51,7 +51,10 @@ while [ "$#" -gt 0 ]; do
 	shift
 done
 
-[ -n "${host}" ] || { printf 'host-sync: no host given\n' >&2; usage; }
+[ -n "${host}" ] || {
+	printf 'host-sync: no host given\n' >&2
+	usage
+}
 
 if [ "${push}" = "1" ] && [ "${pull}" = "1" ]; then
 	printf 'host-sync: --push and --pull are mutually exclusive\n' >&2
@@ -75,7 +78,7 @@ fi
 # `nc -z host 22` says the port is open, which is not the question — a host
 # with sshd running and your key rejected passes that and then fails inside
 # unison, where the error is buried in its output.
-[ "${CHECK_REACHABLE}" = "1" ] && { 
+[ "${CHECK_REACHABLE}" = "1" ] && {
 	printf 'Checking %s...\n' "${host}" >&2
 	if ! ssh -o ConnectTimeout="${SSH_TIMEOUT}" -o BatchMode=yes "${host}" true 2>/dev/null; then
 		printf 'host-sync: cannot reach %s over ssh\n' "${host}" >&2

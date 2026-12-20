@@ -15,9 +15,9 @@ have_ports() {
 
 rebind() {
 	if [ -e "${DRIVER_PATH}/${DEVICE}" ]; then
-		printf '%s\n' "${DEVICE}" > "${DRIVER_PATH}/unbind"
+		printf '%s\n' "${DEVICE}" >"${DRIVER_PATH}/unbind"
 	fi
-	printf '%s\n' "${DEVICE}" > "${DRIVER_PATH}/bind"
+	printf '%s\n' "${DEVICE}" >"${DRIVER_PATH}/bind"
 }
 
 if [ ! -e "${DEVICE_PATH}" ]; then

@@ -21,9 +21,12 @@ brightnessctl_dev() {
 check_lid() {
 	for _state_file in /proc/acpi/button/lid/*/state; do
 		[ -r "${_state_file}" ] || continue
-		read -r _ _state < "${_state_file}" || continue
+		read -r _ _state <"${_state_file}" || continue
 		case "${_state}" in
-			open|closed) printf '%s\n' "${_state}"; return 0 ;;
+			open | closed)
+				printf '%s\n' "${_state}"
+				return 0
+				;;
 		esac
 	done
 	printf 'unknown\n'
@@ -33,7 +36,7 @@ check_lid() {
 check_ext_power() {
 	for _online_file in /sys/class/power_supply/*/online; do
 		[ -r "${_online_file}" ] || continue
-		read -r _online < "${_online_file}" || continue
+		read -r _online <"${_online_file}" || continue
 		if [ "${_online}" = "1" ]; then
 			return 0
 		fi
@@ -46,7 +49,10 @@ check_conds() {
 	for _cond in "$@"; do
 		case "${_cond}" in
 			extPower) check_ext_power || return 1 ;;
-			*) log "unknown cond ${_cond}; treating as unmet"; return 1 ;;
+			*)
+				log "unknown cond ${_cond}; treating as unmet"
+				return 1
+				;;
 		esac
 	done
 	return 0
@@ -69,7 +75,7 @@ write_event() {
 		printf 'event=%s\n' "${_event}"
 		printf 'extPower=%s\n' "${_ext_power}"
 		printf 'ts=%s\n' "${_ts}"
-	} > "${_tmp}"
+	} >"${_tmp}"
 
 	# Ownership and mode go on the temp file, so the rename publishes it in its
 	# final state. Doing them after the rename left a window where the reader
@@ -98,9 +104,9 @@ run_cmd_list() {
 }
 
 store_open_cmds() {
-	: > "${OPEN_CMDS_FILE}"
+	: >"${OPEN_CMDS_FILE}"
 	for _cmd in "$@"; do
-		printf '%s\n' "${_cmd}" >> "${OPEN_CMDS_FILE}"
+		printf '%s\n' "${_cmd}" >>"${OPEN_CMDS_FILE}"
 	done
 }
 
@@ -108,8 +114,8 @@ store_open_cmds() {
 # caller can treat LID_OPENED_DEFAULT_CMD as a fallback.
 run_stored_open_cmds() {
 	[ -r "${OPEN_CMDS_FILE}" ] || return 1
-	mapfile -t _stored_cmds < "${OPEN_CMDS_FILE}"
-	: > "${OPEN_CMDS_FILE}"
+	mapfile -t _stored_cmds <"${OPEN_CMDS_FILE}"
+	: >"${OPEN_CMDS_FILE}"
 
 	_ran=1
 	for _stored_cmd in "${_stored_cmds[@]}"; do
@@ -143,8 +149,11 @@ record_close_brightness() {
 	ensure_bl_dev
 	_cur="$(brightnessctl_dev g 2>/dev/null || true)"
 	case "${_cur}" in
-		""|*[!0-9]*) return 1 ;;
-		*) printf '%s\n' "${_cur}" > "${CLOSE_BRIGHTNESS_FILE}"; return 0 ;;
+		"" | *[!0-9]*) return 1 ;;
+		*)
+			printf '%s\n' "${_cur}" >"${CLOSE_BRIGHTNESS_FILE}"
+			return 0
+			;;
 	esac
 }
 
@@ -153,12 +162,12 @@ backlight_off() {
 		log "recorded close brightness: $(cat "${CLOSE_BRIGHTNESS_FILE}" 2>/dev/null || printf '?\n')"
 	else
 		log "could not record close brightness; will restore default ${DEFAULT_RESTORE_BRIGHTNESS}"
-		: > "${CLOSE_BRIGHTNESS_FILE}" 2>/dev/null || true
+		: >"${CLOSE_BRIGHTNESS_FILE}" 2>/dev/null || true
 	fi
 
 	brightnessctl_dev set 0 2>/dev/null \
-	|| brightnessctl_dev set 1 2>/dev/null \
-	|| true
+		|| brightnessctl_dev set 1 2>/dev/null \
+		|| true
 }
 
 backlight_on() {
@@ -170,7 +179,7 @@ backlight_on() {
 	fi
 
 	case "${_restore}" in
-		""|*[!0-9]*)
+		"" | *[!0-9]*)
 			_restore="${DEFAULT_RESTORE_BRIGHTNESS}"
 			log "restore brightness missing/invalid; using default ${DEFAULT_RESTORE_BRIGHTNESS}"
 			;;
@@ -178,10 +187,10 @@ backlight_on() {
 	esac
 
 	brightnessctl_dev set "${_restore}" 2>/dev/null \
-	|| brightnessctl_dev set "${DEFAULT_RESTORE_BRIGHTNESS}" 2>/dev/null \
-	|| true
+		|| brightnessctl_dev set "${DEFAULT_RESTORE_BRIGHTNESS}" 2>/dev/null \
+		|| true
 
-	: > "${CLOSE_BRIGHTNESS_FILE}" 2>/dev/null || true
+	: >"${CLOSE_BRIGHTNESS_FILE}" 2>/dev/null || true
 }
 
 # Evaluate rules from RULES_FILE in order. First match wins; otherwise
@@ -214,7 +223,7 @@ handle_lid_closed() {
 				_open_cmds=()
 				;;
 		esac
-	done < "${RULES_FILE}"
+	done <"${RULES_FILE}"
 
 	if [ "${_matched}" -ne 0 ]; then
 		log "lidClosed no rule matched; using default"
@@ -238,9 +247,15 @@ handle_lid_opened() {
 # Subcommands exit here, before any daemon startup work. They are what
 # closeCmd/openCmd rules invoke.
 case "${1:-}" in
-	--backlight-off) backlight_off; exit 0 ;;
-	--backlight-on) backlight_on; exit 0 ;;
-	""|daemon) : ;;
+	--backlight-off)
+		backlight_off
+		exit 0
+		;;
+	--backlight-on)
+		backlight_on
+		exit 0
+		;;
+	"" | daemon) : ;;
 	*)
 		printf 'usage: lidmond [daemon|--backlight-off|--backlight-on]\n' >&2
 		exit 2

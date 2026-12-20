@@ -17,8 +17,7 @@ need_import=0
 if [ "$#" -eq 0 ]; then
 	# No expected names given: import if there are no resident keys at all.
 	if ! find . -maxdepth 1 -type f -name 'id_ed25519_sk_rk_*' ! -name '*.pub' \
-		-print -quit | grep -q .
-	then
+		-print -quit | grep -q .; then
 		need_import=1
 	fi
 else

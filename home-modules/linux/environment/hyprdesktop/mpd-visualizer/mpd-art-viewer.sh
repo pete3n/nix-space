@@ -18,7 +18,7 @@ dump_cover() {
 	fi
 
 	# Temp file then rename, so a redraw never reads a partial write.
-	if mpc albumart "${_uri}" > "${cover_tmp}" 2>/dev/null && [ -s "${cover_tmp}" ]; then
+	if mpc albumart "${_uri}" >"${cover_tmp}" 2>/dev/null && [ -s "${cover_tmp}" ]; then
 		mv -f "${cover_tmp}" "${cover}"
 	else
 		# A failed extraction leaves NOTHING rather than the previous track's

@@ -2,7 +2,7 @@
 # Rename the tmux window to the current directory on every prompt.
 #
 # tmux's own renaming fires when the foreground process changes, so a`cd`
-# which doesnt start a process leaves the window named after the previous 
+# which doesnt start a process leaves the window named after the previous
 # directory until something else runs. Renaming from the prompt updates immediately.
 #
 # It then re-enables automatic-rename with a format, so the two cooperate:
