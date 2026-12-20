@@ -4,6 +4,13 @@ let
   pete_yk_bak = "age1yubikey1qdxcmeztxrax00vx5gnyteacgqn7jmdc3qnuvts82rkg2zwwmuccc85afcz";
 in
 {
+  # Key for logging in to other remote builders (metallic1).
+  "p22-build-key.age".publicKeys = [
+    black8
+    pete_yk_pri
+    pete_yk_bak
+  ];
+
   "".publicKeys = [
     black8
     pete_yk_pri
