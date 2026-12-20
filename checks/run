@@ -12,6 +12,14 @@
 #   checks/run hooks               run the style pre-commit hook's test
 #                                  with the tools it needs; exits 1 if any
 #                                  case fails
+#   checks/run eval                evaluate every host and home in
+#                                  nix-homes against this checkout,
+#                                  building nothing; exits 1 if any fails
+#
+# eval takes nix-homes from GitHub: the branch named as this one, if
+# nix-homes has it, else main. So a change that needs both repositories
+# is checked as a pair. NIX_HOMES=<clone> uses a local clone instead;
+# NIX_HOMES_REF=<branch> picks the branch; NIX_HOMES_URL another remote.
 #
 # The tools come from checks/flake.nix, which pins the nixpkgs they are
 # built from, so CI and every desk run the very same formatter and linter.
@@ -20,6 +28,8 @@ set -euo pipefail
 
 checks_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(git -C "$checks_dir" rev-parse --show-toplevel)"
+scratch=""
+trap '[ -z "$scratch" ] || rm -rf "$scratch"' EXIT
 
 die() {
 	printf '\nchecks: %s\n' "$*" >&2
@@ -81,9 +91,33 @@ hooks() {
 		|| die "the style pre-commit hook's test failed (above)."
 }
 
+# evaluate: nix-space has no hosts of its own; nix-homes builds them from
+# its modules. So nix-homes' own eval check (its checks/run eval) is run
+# with this checkout in place of the nix-space its lock pins: a change
+# here that breaks a host or home fails before it is merged.
+evaluate() {
+	local homes="${NIX_HOMES:-}"
+	if [ -z "$homes" ]; then
+		local url="${NIX_HOMES_URL:-https://github.com/pete3n/nix-homes.git}"
+		local ref="${NIX_HOMES_REF:-$(git -C "$root" branch --show-current)}"
+		if [ -z "$ref" ] || ! git ls-remote --exit-code --heads "$url" "$ref" >/dev/null 2>&1; then
+			ref=main
+		fi
+		echo "checks: nix-homes from $url, branch $ref"
+		scratch="$(mktemp -d)"
+		homes="$scratch/nix-homes"
+		# A full clone: Nix won't read a shallow one as a git+file flake.
+		git clone --quiet --branch "$ref" "$url" "$homes" \
+			|| die "couldn't clone nix-homes (above)."
+	fi
+	[ -x "$homes/checks/run" ] || die "$homes has no checks/run."
+	"$homes/checks/run" eval --nix-space "$root"
+}
+
 case "${1:-}" in
 	format) format ;;
 	lint) lint ;;
 	hooks) hooks ;;
+	eval) evaluate ;;
 	*) usage ;;
 esac
