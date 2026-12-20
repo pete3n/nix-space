@@ -1,0 +1,5 @@
+# Commits git blame should skip: mechanical reformats that changed no
+# behaviour. GitHub reads this file by name; locally, run
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# style: format the tree with nxs-treefmt and fix nxs-lint findings
+4621b30e38963a454244cb4f22725cd1410b82b0
