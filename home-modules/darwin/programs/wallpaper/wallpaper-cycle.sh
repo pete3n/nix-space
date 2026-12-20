@@ -1,3 +1,4 @@
+# shellcheck disable=SC2148
 # Set the desktop wallpaper to the next image in its directory.
 #
 # The directory comes from the CURRENT wallpaper rather than from
@@ -41,7 +42,7 @@ fi
 files="$(
 	find "${WALLPAPER_DIR}" -maxdepth 1 -type f \
 		\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \
-		   -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.heic' \) \
+		-o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.heic' \) \
 		| sort
 )"
 

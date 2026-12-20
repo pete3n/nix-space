@@ -2,7 +2,7 @@
 # Rename the zellij tab to the ssh destination for the duration of a session.
 #
 # Separate from the tmux function, because zellij cannot report its current tab
-# name. It cannot save-and-restore, so it renames on entry and sets a fallback 
+# name. It cannot save-and-restore, so it renames on entry and sets a fallback
 # on exit.
 #
 # The fallback is the working directory rather than the previous name, since

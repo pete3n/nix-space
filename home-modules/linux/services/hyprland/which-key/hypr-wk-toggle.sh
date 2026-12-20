@@ -18,23 +18,23 @@ tmp_out="${wk_dir}/wlr-which-key-last.log"
 is_alive() { [ -n "${1:-}" ] && kill -0 "${1}" >/dev/null 2>&1; }
 
 if [ -f "${pidfile}" ]; then
-  pid="$(cat "${pidfile}" 2>/dev/null || true)"
-  if is_alive "${pid}"; then
-    kill "${pid}" >/dev/null 2>&1 || true
-    rm -f "${pidfile}"
-    exit 0
-  fi
-  rm -f "${pidfile}" # stale
+	pid="$(cat "${pidfile}" 2>/dev/null || true)"
+	if is_alive "${pid}"; then
+		kill "${pid}" >/dev/null 2>&1 || true
+		rm -f "${pidfile}"
+		exit 0
+	fi
+	rm -f "${pidfile}" # stale
 fi
 
 # errexit is off across the launch and wait: wlr-which-key's exit status is
 # the thing being inspected, not a failure to propagate.
 set +e
 if [ "${DEBUG_LOG}" = "true" ]; then
-  "${WK}" "$@" >"${log}" 2>&1 &
+	"${WK}" "$@" >"${log}" 2>&1 &
 else
-  # Capture the last output for the notification without accumulating logs.
-  "${WK}" "$@" >"${tmp_out}" 2>&1 &
+	# Capture the last output for the notification without accumulating logs.
+	"${WK}" "$@" >"${tmp_out}" 2>&1 &
 fi
 pid="$!"
 set -e
@@ -50,19 +50,19 @@ rm -f "${pidfile}"
 
 # 143 is SIGTERM — the toggle killed it, which is the normal close path.
 if [ "${rc}" -ne 0 ] && [ "${rc}" -ne 143 ]; then
-  if [ "${DEBUG_LOG}" = "true" ]; then
-    _tail_out="$(tail -n 15 "${log}" 2>/dev/null || true)"
-    _extra="Full log: ${log}"
-  else
-    _tail_out="$(tail -n 15 "${tmp_out}" 2>/dev/null || true)"
-    _extra="(Set nixSpace.hyprland.hyprWhichKey.debugLog = true for timestamped logs.)"
-  fi
+	if [ "${DEBUG_LOG}" = "true" ]; then
+		_tail_out="$(tail -n 15 "${log}" 2>/dev/null || true)"
+		_extra="Full log: ${log}"
+	else
+		_tail_out="$(tail -n 15 "${tmp_out}" 2>/dev/null || true)"
+		_extra="(Set nixSpace.hyprland.hyprWhichKey.debugLog = true for timestamped logs.)"
+	fi
 
-  msg="$(printf 'wlr-which-key failed (exit %s).\n\nLast lines:\n%s%s' \
-    "${rc}" "${_tail_out}" "${_extra}")"
+	msg="$(printf 'wlr-which-key failed (exit %s).\n\nLast lines:\n%s%s' \
+		"${rc}" "${_tail_out}" "${_extra}")"
 
-  hyprctl notify 3 10000 0 "${msg}"
-  exit "${rc}"
+	hyprctl notify 3 10000 0 "${msg}"
+	exit "${rc}"
 fi
 
 exit 0

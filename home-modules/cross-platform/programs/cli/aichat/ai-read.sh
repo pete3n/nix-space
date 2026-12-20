@@ -24,7 +24,7 @@ if [ ! -f "${PIPER_MODEL}" ]; then
 fi
 
 case "${offset}" in
-	""|*[!0-9]*) offset=-1 ;;
+	"" | *[!0-9]*) offset=-1 ;;
 esac
 if [ "${offset}" -lt 0 ] || [ "${offset}" -gt 99 ]; then
 	printf 'ai-read: offset must be a whole number between 0 and 99\n' >&2
@@ -39,13 +39,13 @@ mime="$(file --mime-type -b "${file}")"
 
 case "${mime}" in
 	application/pdf)
-		pdftotext "${file}" - > "${text_tmp}"
+		pdftotext "${file}" - >"${text_tmp}"
 		;;
-	application/vnd.openxmlformats-officedocument.wordprocessingml.document|application/msword)
-		pandoc --to plain "${file}" > "${text_tmp}"
+	application/vnd.openxmlformats-officedocument.wordprocessingml.document | application/msword)
+		pandoc --to plain "${file}" >"${text_tmp}"
 		;;
 	text/*)
-		cat "${file}" > "${text_tmp}"
+		cat "${file}" >"${text_tmp}"
 		;;
 	*)
 		printf 'ai-read: unsupported mime type: %s\n' "${mime}" >&2
@@ -53,7 +53,7 @@ case "${mime}" in
 		;;
 esac
 
-total="$(wc -c < "${text_tmp}")"
+total="$(wc -c <"${text_tmp}")"
 skip_bytes=$((total * offset / 100))
 
 # Advance to the next word boundary so playback does not start mid-word. A

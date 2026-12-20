@@ -26,10 +26,22 @@ fds() {
 
 	while [ $# -gt 0 ]; do
 		case "${1}" in
-			-r) _fds_rg_pattern="${2}"; shift 2 ;;
-			-f) _fds_use_fzf=1; shift ;;
-			-e) _fds_ext="${2}"; shift 2 ;;
-			-t) _fds_type="${2}"; shift 2 ;;
+			-r)
+				_fds_rg_pattern="${2}"
+				shift 2
+				;;
+			-f)
+				_fds_use_fzf=1
+				shift
+				;;
+			-e)
+				_fds_ext="${2}"
+				shift 2
+				;;
+			-t)
+				_fds_type="${2}"
+				shift 2
+				;;
 			-*)
 				printf 'fds: unknown option: %s\n' "${1}" >&2
 				return 1

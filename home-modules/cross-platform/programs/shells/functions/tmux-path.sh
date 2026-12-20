@@ -2,9 +2,9 @@
 # Preserve PATH across tmux on a host where the OS is not managed by Nix.
 #
 # This is meant for hosts not managed by Nix where the PATH isn't passsed to
-# tmux from the Nix profile. 
+# tmux from the Nix profile.
 #
-# This is not needed where Nix manages the OS: there the profile is on PATH from 
+# This is not needed where Nix manages the OS: there the profile is on PATH from
 # the session environment, and tmux inherits it like anything else.
 _ns_path_state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
 _ns_path_state_file="${_ns_path_state_dir}/nix-path.env"
@@ -20,7 +20,7 @@ if [ -z "${TMUX:-}" ]; then
 	fi
 
 	if [ "${PATH}" != "${_ns_saved_path}" ]; then
-		printf 'PATH="%s"\nexport PATH\n' "${PATH}" > "${_ns_path_state_file}"
+		printf 'PATH="%s"\nexport PATH\n' "${PATH}" >"${_ns_path_state_file}"
 	fi
 else
 	# Inside tmux: restore, if what we have differs from what was saved.

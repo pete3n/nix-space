@@ -18,9 +18,9 @@ status_out="$(mpc status 2>/dev/null || true)"
 st_line="$(printf '%s\n' "${status_out}" | sed -n '2p' 2>/dev/null || true)"
 
 case "${st_line}" in
-  "[playing]"*) status="playing" ;;
-  "[paused]"*)  status="paused" ;;
-  *)            status="stopped" ;;
+	"[playing]"*) status="playing" ;;
+	"[paused]"*) status="paused" ;;
+	*) status="stopped" ;;
 esac
 
 artist="$(mpc -f '%artist%' current 2>/dev/null || true)"
@@ -32,22 +32,22 @@ base="${file##*/}"
 base="${base%.*}"
 
 if [ -n "${artist:-}" ] && [ -n "${title:-}" ]; then
-  full="${artist} ~ ${title}"
+	full="${artist} ~ ${title}"
 elif [ -n "${title:-}" ]; then
-  full="${title}"
+	full="${title}"
 elif [ -n "${artist:-}" ]; then
-  full="${artist}"
+	full="${artist}"
 elif [ -n "${base:-}" ]; then
-  full="${base}"
+	full="${base}"
 else
-  full="MPD"
+	full="MPD"
 fi
 
 prev_full=""
 pos=0
 if [ -r "${state_file}" ]; then
-  pos="$(sed -n '1p' "${state_file}" 2>/dev/null || printf 0)"
-  prev_full="$(sed -n '2p' "${state_file}" 2>/dev/null || true)"
+	pos="$(sed -n '1p' "${state_file}" 2>/dev/null || printf 0)"
+	prev_full="$(sed -n '2p' "${state_file}" 2>/dev/null || true)"
 fi
 
 # Restart the scroll on a track change, so a new title is read from its start
@@ -57,28 +57,28 @@ fi
 full_len="$(printf '%s' "${full}" | wc -c | tr -d ' ')"
 
 if [ "${full_len}" -le "${MAX_CHARS}" ]; then
-  text="${full}"
+	text="${full}"
 else
-  scroll="${full}${GAP}"
-  scroll_len="$(printf '%s' "${scroll}" | wc -c | tr -d ' ')"
-  pos_mod=$(( pos % scroll_len ))
+	scroll="${full}${GAP}"
+	scroll_len="$(printf '%s' "${scroll}" | wc -c | tr -d ' ')"
+	pos_mod=$((pos % scroll_len))
 
-  # Doubled so a window straddling the end wraps without separate handling
-  # for that case.
-  doubled="${scroll}${scroll}"
-  text="$(printf '%s' "${doubled}" | cut -c $((pos_mod + 1))-$((pos_mod + MAX_CHARS)))"
+	# Doubled so a window straddling the end wraps without separate handling
+	# for that case.
+	doubled="${scroll}${scroll}"
+	text="$(printf '%s' "${doubled}" | cut -c $((pos_mod + 1))-$((pos_mod + MAX_CHARS)))"
 
-  pos=$(( pos + STEP ))
+	pos=$((pos + STEP))
 fi
 
 {
-  printf '%s\n' "${pos}"
-  printf '%s\n' "${full}"
-} > "${state_file}" 2>/dev/null || true
+	printf '%s\n' "${pos}"
+	printf '%s\n' "${full}"
+} >"${state_file}" 2>/dev/null || true
 
 jq -cn \
-  --arg text "${text}" \
-  --arg tooltip "${full}" \
-  --arg alt "${status}" \
-  --arg class "${status}" \
-  '{ text: $text, tooltip: $tooltip, alt: $alt, class: $class }'
+	--arg text "${text}" \
+	--arg tooltip "${full}" \
+	--arg alt "${status}" \
+	--arg class "${status}" \
+	'{ text: $text, tooltip: $tooltip, alt: $alt, class: $class }'

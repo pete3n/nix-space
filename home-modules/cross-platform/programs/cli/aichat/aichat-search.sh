@@ -27,16 +27,16 @@ result="$(
 		--color=never \
 		--smart-case \
 		"${query}" \
-	| fzf \
-		--delimiter ':' \
-		--nth '3..' \
-		--with-nth '1,3..' \
-		--query "${query}" \
-		--preview "${AICHAT_PREVIEW} {1} {2}" \
-		--preview-window 'right:60%:wrap' \
-		--bind 'ctrl-/:toggle-preview' \
-		--prompt 'aichat> ' \
-		--header 'ENTER: open  CTRL-/: toggle preview'
+		| fzf \
+			--delimiter ':' \
+			--nth '3..' \
+			--with-nth '1,3..' \
+			--query "${query}" \
+			--preview "${AICHAT_PREVIEW} {1} {2}" \
+			--preview-window 'right:60%:wrap' \
+			--bind 'ctrl-/:toggle-preview' \
+			--prompt 'aichat> ' \
+			--header 'ENTER: open  CTRL-/: toggle preview'
 )" || exit 0
 [ -n "${result}" ] || exit 0
 

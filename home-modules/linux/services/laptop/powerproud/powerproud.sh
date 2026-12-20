@@ -25,7 +25,7 @@ find_battery_path() {
 	else
 		for _dir in /sys/class/power_supply/*; do
 			[ -r "${_dir}/type" ] && [ -r "${_dir}/capacity" ] || continue
-			read -r _type < "${_dir}/type" || continue
+			read -r _type <"${_dir}/type" || continue
 			[ "${_type}" = "Battery" ] || continue
 			[ "$(cat "${_dir}/scope" 2>/dev/null)" != "Device" ] || continue
 			bat_path="${_dir}"
@@ -37,7 +37,7 @@ find_battery_path() {
 find_ac_path() {
 	for _dir in /sys/class/power_supply/*; do
 		[ -r "${_dir}/type" ] && [ -r "${_dir}/online" ] || continue
-		read -r _type < "${_dir}/type" || continue
+		read -r _type <"${_dir}/type" || continue
 		[ "${_type}" = "Mains" ] || continue
 		ac_path="${_dir}"
 		return 0
@@ -46,12 +46,15 @@ find_ac_path() {
 }
 
 get_bat_state() {
-	[ -n "${bat_path}" ] || { printf "unknown\n"; return 0; }
+	[ -n "${bat_path}" ] || {
+		printf "unknown\n"
+		return 0
+	}
 
 	_state="$(cat "${bat_path}/status" 2>/dev/null || true)"
 	case "${_state}" in
 		Discharging) printf "discharging\n" ;;
-		Charging|Full) printf "charging\n" ;;
+		Charging | Full) printf "charging\n" ;;
 		*) printf "unknown\n" ;;
 	esac
 }
@@ -66,7 +69,7 @@ get_bat_state() {
 get_power_state() {
 	if [ -n "${ac_path}" ]; then
 		_online=""
-		read -r _online < "${ac_path}/online" 2>/dev/null || true
+		read -r _online <"${ac_path}/online" 2>/dev/null || true
 		case "${_online}" in
 			1) printf "ac\n" ;;
 			0) printf "battery\n" ;;
@@ -76,10 +79,10 @@ get_power_state() {
 	fi
 
 	_status=""
-	read -r _status < "${bat_path}/status" 2>/dev/null || true
+	read -r _status <"${bat_path}/status" 2>/dev/null || true
 	case "${_status}" in
 		Discharging) printf "battery\n" ;;
-		Charging|Full|"Not charging") printf "ac\n" ;;
+		Charging | Full | "Not charging") printf "ac\n" ;;
 		*) printf "unknown\n" ;;
 	esac
 }
@@ -95,15 +98,15 @@ bctl() {
 # Prints the current percentage, or returns 1 having printed nothing.
 get_brightness_percent() {
 	_line="$(bctl -m g 2>/dev/null)" || return 1
-	_pct="${_line#*,*,*,}"   # drop device,class,current,  -> "50%,255"
-	_pct="${_pct%%%*}"       # drop from the first % on    -> "50"
+	_pct="${_line#*,*,*,}" # drop device,class,current,  -> "50%,255"
+	_pct="${_pct%%%*}"     # drop from the first % on    -> "50"
 	case "${_pct}" in
-		""|*[!0-9]*) return 1 ;;
+		"" | *[!0-9]*) return 1 ;;
 	esac
 	printf "%s\n" "${_pct}"
 }
 
-# dim only ever lowers, raise only ever raises. Someone who manually set the 
+# dim only ever lowers, raise only ever raises. Someone who manually set the
 # screen brightness is assumed to want that value.
 set_brightness() {
 	[ "${MANAGE_BRIGHTNESS}" = "true" ] || return 0
@@ -116,7 +119,7 @@ set_brightness() {
 	fi
 
 	case "${_direction}" in
-		dim)   [ "${_cur}" -gt "${_target}" ] || return 0 ;;
+		dim) [ "${_cur}" -gt "${_target}" ] || return 0 ;;
 		raise) [ "${_cur}" -lt "${_target}" ] || return 0 ;;
 	esac
 
@@ -186,7 +189,7 @@ apply_state "${power_state}"
 while sleep "${BAT_POLL_INTERVAL}"; do
 	_new_state="$(get_power_state)"
 	case "${_new_state}" in
-		ac|battery) : ;;
+		ac | battery) : ;;
 		*) continue ;;
 	esac
 	[ "${_new_state}" = "${power_state}" ] && continue

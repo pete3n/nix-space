@@ -1,8 +1,8 @@
 import curses
-import sys
-import os
 import json
+import os
 import subprocess
+import sys
 
 STATE_FILE = (
     sys.argv[1]
@@ -72,11 +72,7 @@ def write_state(s):
 
 def mpc_run(*args):
     try:
-        return (
-            subprocess.check_output([MPC] + list(args), stderr=subprocess.DEVNULL)
-            .decode()
-            .strip()
-        )
+        return subprocess.check_output([MPC] + list(args), stderr=subprocess.DEVNULL).decode().strip()
     except Exception:
         return ""
 
@@ -126,6 +122,7 @@ def start_timer(s):
     mpc_run("repeat", "on")
     mpc_run("play")
     write_state(s)
+
 
 def stop_timer(s):
     # Close any open transition image
@@ -203,9 +200,7 @@ def main(stdscr):
         center(2, "─" * 40, curses.color_pair(1))
 
         # Activity name row
-        name_disp = (name_buf if editing_name else s["activity_name"]) + (
-            "_" if editing_name else ""
-        )
+        name_disp = (name_buf if editing_name else s["activity_name"]) + ("_" if editing_name else "")
         name_sel = cursor == 0
         try:
             stdscr.addstr(
@@ -238,16 +233,8 @@ def main(stdscr):
         start_x = max(0, w // 2 - 12)
         stop_x = max(0, w // 2 + 2)
         btn_sel = cursor == 3
-        start_attr = (
-            curses.color_pair(2)
-            | (curses.A_BOLD if btn_sel else 0)
-            | (curses.A_DIM if is_running else 0)
-        )
-        stop_attr = (
-            curses.color_pair(5)
-            | (curses.A_BOLD if btn_sel else 0)
-            | (curses.A_DIM if not is_running else 0)
-        )
+        start_attr = curses.color_pair(2) | (curses.A_BOLD if btn_sel else 0) | (curses.A_DIM if is_running else 0)
+        stop_attr = curses.color_pair(5) | (curses.A_BOLD if btn_sel else 0) | (curses.A_DIM if not is_running else 0)
         try:
             stdscr.addstr(btn_y, start_x, "[ Start ]", start_attr)
             stdscr.addstr(btn_y, stop_x, "[ Stop  ]", stop_attr)

@@ -9,7 +9,7 @@ ssh() {
 	_ns_ssh_exit=0
 
 	# Find the destination among the arguments. Flags in this set take a
-	# value, so the following argument is theirs and not a hostname: 
+	# value, so the following argument is theirs and not a hostname:
 	# the list is from ssh(1) and needs updating if ssh grows another.
 	for _ns_ssh_arg in "$@"; do
 		if [ "${_ns_ssh_skip}" = "1" ]; then

@@ -1,3 +1,4 @@
+# shellcheck disable=SC2148
 # Set the desktop wallpaper to a specific image.
 set -eu
 

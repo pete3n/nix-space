@@ -28,7 +28,7 @@ launch() {
 	_pid_file="${1}"
 	_command="${2}"
 	eval "setsid ${_command} >/dev/null 2>&1 &"
-	printf '%s\n' "$!" > "${_pid_file}"
+	printf '%s\n' "$!" >"${_pid_file}"
 }
 
 if hypr-popup is-open "${VIZ_CLASS}" "${ART_CLASS}"; then

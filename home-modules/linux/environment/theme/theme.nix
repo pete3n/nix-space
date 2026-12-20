@@ -223,7 +223,7 @@ in
     # below — this already covers it, and two definitions of the same thing is
     # one to forget when changing it.
     home.pointerCursor = {
-			enable = true;
+      enable = true;
       gtk.enable = cfg.gtk;
       package = cfg.cursorTheme.package;
       name = cfg.cursorTheme.name;

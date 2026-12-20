@@ -1,0 +1,7 @@
+# statix, for nxs-lint: every lint but two, which are taste, not mistakes.
+#   repeated_keys  environment.etc and environment.systemPackages on
+#                  lines of their own is a style nix-space uses.
+#   empty_pattern  { ... }: is how a module that takes nothing yet starts,
+#                  as a home.nix does; it shows a newcomer where arguments
+#                  go, where _: wouldn't.
+disabled = ["repeated_keys", "empty_pattern"]

@@ -27,8 +27,8 @@ log() {
 
 # hyprctl lists every running Hyprland. Pick the one this session belongs to,
 # so a second Hyprland on another VT is not mistaken for ours.
-hypr_pid="$(hyprctl instances -j 2>/dev/null |
-	jq -r --arg sig "${HYPRLAND_INSTANCE_SIGNATURE:-}" '.[] | select(.instance == $sig) | .pid')"
+hypr_pid="$(hyprctl instances -j 2>/dev/null \
+	| jq -r --arg sig "${HYPRLAND_INSTANCE_SIGNATURE:-}" '.[] | select(.instance == $sig) | .pid')"
 hypr_tty=""
 if [ -n "${hypr_pid}" ]; then
 	hypr_tty="$(ps -o tty= -p "${hypr_pid}" | tr -d ' ')"

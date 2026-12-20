@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# The one entry point for nix-space's checks. CI calls only this script,
+# so any CI job can be reproduced on a desk with the same command.
+#
+#   checks/run format              format this checkout with nxs-treefmt
+#                                  (Nix, Python, shell), as the hook does;
+#                                  exits 1 if any file changed, leaving
+#                                  the change to commit
+#   checks/run lint                lint this checkout with nxs-lint
+#                                  (statix, deadnix, shellcheck, ruff
+#                                  check, shebangs); exits 1 on any finding
+#   checks/run hooks               run the style pre-commit hook's test
+#                                  with the tools it needs; exits 1 if any
+#                                  case fails
+#
+# The tools come from checks/flake.nix, which pins the nixpkgs they are
+# built from, so CI and every desk run the very same formatter and linter.
+
+set -euo pipefail
+
+checks_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+root="$(git -C "$checks_dir" rev-parse --show-toplevel)"
+
+die() {
+	printf '\nchecks: %s\n' "$*" >&2
+	exit 1
+}
+
+nix_() {
+	nix --extra-experimental-features 'nix-command flakes' "$@"
+}
+
+usage() {
+	sed -n '/^#   checks/,/^#$/p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+	exit 2
+}
+
+# The checks flake, read through git, so only tracked files count, as on
+# GitHub, and .git (with any worktrees in it) isn't copied.
+flake() {
+	git -C "$root" ls-files --error-unmatch checks/flake.nix >/dev/null 2>&1 \
+		|| die "checks/flake.nix isn't tracked by git yet; git add checks/ first."
+	echo "git+file://$root?dir=checks"
+}
+
+# build <package>: the store path of one of the checks flake's packages.
+build() {
+	nix_ build --no-link --print-out-paths "$(flake)#$1" \
+		|| die "building $1 failed (above)."
+}
+
+# format: nxs-treefmt over this checkout, with --ci: no cache, and exit 1
+# when it changed a file. It formats in place, so on a desk the fix is
+# already made and only needs committing; in CI the checkout is thrown
+# away, and the job fails.
+format() {
+	local treefmt
+	treefmt="$(build treefmt)"
+	# Through nix shell, not $treefmt/bin directly: the development jail
+	# can't see the store, but nix can still run what is in it.
+	nix_ shell "$treefmt" --command treefmt --ci --tree-root "$root" \
+		|| die "some files weren't formatted (above). Commit what treefmt formatted here, then push again."
+}
+
+# lint: nxs-lint over this checkout. It never changes a file: each finding
+# above is for a person to fix, or to suppress on its line with a comment
+# saying why.
+lint() {
+	local nxs_lint
+	nxs_lint="$(build lint)"
+	nix_ shell "$nxs_lint" --command nxs-lint --tree-root "$root" \
+		|| die "nxs-lint found mistakes (above). Fix them, or suppress one on its line with a comment saying why, then push again."
+}
+
+# hooks: the style pre-commit hook's test, with every tool it runs taken
+# from the checks flake.
+hooks() {
+	local tools
+	tools="$(build hook-test-tools)"
+	nix_ shell "$tools" --command bash "$root/home-modules/cross-platform/programs/git/tests/test-style-pre-commit.sh" \
+		|| die "the style pre-commit hook's test failed (above)."
+}
+
+case "${1:-}" in
+	format) format ;;
+	lint) lint ;;
+	hooks) hooks ;;
+	*) usage ;;
+esac

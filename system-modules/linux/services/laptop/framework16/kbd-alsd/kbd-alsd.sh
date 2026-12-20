@@ -16,9 +16,12 @@ qmk_backlight_read() {
 check_lid() {
 	for _state_file in /proc/acpi/button/lid/*/state; do
 		[ -r "${_state_file}" ] || continue
-		read -r _ _state < "${_state_file}" || continue
+		read -r _ _state <"${_state_file}" || continue
 		case "${_state}" in
-			open|closed) printf '%s\n' "${_state}"; return 0 ;;
+			open | closed)
+				printf '%s\n' "${_state}"
+				return 0
+				;;
 		esac
 	done
 	printf 'unknown\n'
@@ -29,7 +32,7 @@ check_lid() {
 detect_power() {
 	for _online_file in /sys/class/power_supply/*/online; do
 		[ -r "${_online_file}" ] || continue
-		read -r _online < "${_online_file}" || continue
+		read -r _online <"${_online_file}" || continue
 		if [ "${_online}" = "1" ]; then
 			printf 'ac\n'
 			return 0
@@ -38,7 +41,7 @@ detect_power() {
 
 	for _type_file in /sys/class/power_supply/*/type; do
 		[ -r "${_type_file}" ] || continue
-		read -r _type < "${_type_file}" || continue
+		read -r _type <"${_type_file}" || continue
 		if [ "${_type}" = "Battery" ]; then
 			printf 'battery\n'
 			return 0
@@ -53,7 +56,7 @@ if [ -z "${cur}" ]; then
 	# Device missing or qmk_hid could not talk to it. Say so once, not every poll.
 	if [ ! -e "${MISSING_STAMP}" ]; then
 		printf 'qmk_hid backlight device not available (vid=%s); will retry silently\n' "${VID}" >&2
-		: > "${MISSING_STAMP}"
+		: >"${MISSING_STAMP}"
 	fi
 	exit 0
 fi
@@ -71,7 +74,7 @@ elif [ "${BATTERY_ONLY}" = "true" ] && [ "$(detect_power)" = "ac" ]; then
 else
 	als="$(cat "${ALS_PATH}" 2>/dev/null || true)"
 	case "${als}" in
-		""|*[!0-9]*) exit 0 ;; # Sensor unreadable, or not a plain integer
+		"" | *[!0-9]*) exit 0 ;; # Sensor unreadable, or not a plain integer
 	esac
 
 	# Buckets are 5 ALS units wide: 0-4 dark, 5-9 low, 10-14 dim, 15-19 bright, 20+ sunlight.
@@ -82,7 +85,7 @@ else
 
 	last_bucket="$(cat "${STATE_FILE}" 2>/dev/null || true)"
 	case "${last_bucket}" in
-		0|1|2|3|4) : ;;
+		0 | 1 | 2 | 3 | 4) : ;;
 		*) last_bucket="" ;;
 	esac
 
@@ -107,7 +110,7 @@ else
 		fi
 	fi
 
-	printf '%s\n' "${bucket}" > "${STATE_FILE}"
+	printf '%s\n' "${bucket}" >"${STATE_FILE}"
 	target="${BACKLIGHT_LEVELS[${bucket}]}"
 	reason="als=${als} bucket=${bucket}"
 fi

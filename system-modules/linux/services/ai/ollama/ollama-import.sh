@@ -1,21 +1,21 @@
 # shellcheck disable=SC2148
 usage() {
 	cat >&2 <<-'EOF'
-	usage: ollama-import [-n NAME] [-s SYSTEM] [-p KEY=VALUE]... [-f] [-r] <model.gguf>
+		usage: ollama-import [-n NAME] [-s SYSTEM] [-p KEY=VALUE]... [-f] [-r] <model.gguf>
 
-	Imports a GGUF file into the ollama server, whose own downloads are blocked
-	by the egress restriction. Fetch the file another way (a browser, or curl on
-	a machine with access) and hand it here. The import goes through the primary
-	instance; every instance shares the model store, so all of them see it.
+		Imports a GGUF file into the ollama server, whose own downloads are blocked
+		by the egress restriction. Fetch the file another way (a browser, or curl on
+		a machine with access) and hand it here. The import goes through the primary
+		instance; every instance shares the model store, so all of them see it.
 
-	  -n NAME       model name; defaults to the file name without .gguf, lowercased
-	  -s SYSTEM     system prompt baked into the model
-	  -p KEY=VALUE  a PARAMETER line, e.g. -p num_ctx=8192 (repeatable)
-	  -f            replace an existing model of the same name
-	  -r            remove the GGUF after a successful import; ollama keeps its own copy
-	  -h            this help
+		  -n NAME       model name; defaults to the file name without .gguf, lowercased
+		  -s SYSTEM     system prompt baked into the model
+		  -p KEY=VALUE  a PARAMETER line, e.g. -p num_ctx=8192 (repeatable)
+		  -f            replace an existing model of the same name
+		  -r            remove the GGUF after a successful import; ollama keeps its own copy
+		  -h            this help
 
-	OLLAMA_HOST defaults to the primary instance and may be overridden.
+		OLLAMA_HOST defaults to the primary instance and may be overridden.
 	EOF
 }
 
@@ -106,7 +106,7 @@ trap 'rm -f "${modelfile}"' EXIT INT TERM
 	if [ -n "${system}" ]; then
 		printf 'SYSTEM """%s"""\n' "${system}"
 	fi
-} > "${modelfile}"
+} >"${modelfile}"
 
 printf 'ollama-import: creating %s from %s\n' "${name}" "${gguf}"
 ollama create "${name}" -f "${modelfile}"
