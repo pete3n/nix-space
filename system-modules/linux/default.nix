@@ -8,6 +8,7 @@
     ./identity-login
     ./identity-breakglass
     ./networking
+    ./nix
     ./programs
     ./security
     ./security

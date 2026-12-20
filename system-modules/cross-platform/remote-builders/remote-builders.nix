@@ -46,10 +46,17 @@ let
           '';
         };
 
-        system = lib.mkOption {
-          type = lib.types.str;
-          example = "x86_64-linux";
-          description = "System the builder produces.";
+        systems = lib.mkOption {
+          type = lib.types.nonEmptyListOf lib.types.str;
+          example = [
+            "aarch64-darwin"
+            "aarch64-linux"
+          ];
+          description = ''
+            Systems the builder produces. A list because one machine can
+            build for more than one: a Mac running Determinate Nix builds
+            aarch64-darwin itself and aarch64-linux in its Linux VM.
+          '';
         };
 
         sshUser = lib.mkOption {
@@ -158,7 +165,7 @@ in
       buildMachines = map (key: {
         inherit (key)
           hostName
-          system
+          systems
           sshUser
           maxJobs
           speedFactor
