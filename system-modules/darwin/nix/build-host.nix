@@ -84,6 +84,28 @@ in
         # Turns on macOS "Remote Login" (Apple's own sshd).
         services.openssh.enable = true;
 
+        # When Remote Login is set to "Only these users", macOS keeps that
+        # list in the com.apple.access_ssh group. sshd accepts the build
+        # account's key and then hangs up on it if it is not in the group;
+        # the client only sees "Connection closed". So add it on every switch.
+        #
+        # With "All users" the group does not exist, and there is nothing to
+        # do. Adding the account is done here, not once by hand, so that
+        # switching Remote Login back to a user list later can't silently
+        # break builds.
+        #
+        # A failure only warns: editing the group can be refused when
+        # darwin-rebuild runs over SSH without Full Disk Access, and that
+        # should not stop the rest of the system from switching.
+        system.activationScripts.postActivation.text = lib.mkAfter ''
+          if /usr/sbin/dseditgroup -o read com.apple.access_ssh >/dev/null 2>&1 \
+            && ! /usr/sbin/dseditgroup -o checkmember -m ${cfg.user} com.apple.access_ssh >/dev/null 2>&1; then
+            echo "allowing ${cfg.user} to log in over SSH (com.apple.access_ssh)..." >&2
+            /usr/sbin/dseditgroup -o edit -a ${cfg.user} -t user com.apple.access_ssh \
+              || echo "warning: could not add ${cfg.user} to com.apple.access_ssh; remote builds will be refused" >&2
+          fi
+        '';
+
         # For a Mac without Determinate. On a Determinate host this is
         # ignored, and the block below does the same job.
         nix.settings.trusted-users = [
