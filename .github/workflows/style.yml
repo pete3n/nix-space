@@ -1,0 +1,61 @@
+# nix-space's style checks. Every Nix, Python and shell file must be
+# formatted as nxs-treefmt formats it, and pass nxs-lint, the same two
+# packages the homes' pre-commit hook runs. Each job only calls checks/run,
+# so a failure can be reproduced locally with the same command.
+#
+# CI never pushes a fix: run `checks/run format` (or treefmt) locally,
+# commit what it changed, and push again.
+name: style
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Read the code, nothing more: no job here writes to the repository.
+permissions:
+  contents: read
+
+# A newer push to the same branch makes an older run's result moot.
+concurrency:
+  group: style-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Every Nix, Python and shell file as nxs-treefmt formats it.
+  formatting:
+    # A pull request from a branch in this repository was already checked
+    # by its push; only one from a fork needs the pull_request run.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      # checks/run reads the checkout as a git+file flake, which Nix may
+      # refuse from a shallow clone, the checkout action's default.
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: cachix/install-nix-action@v31
+      - run: checks/run format
+
+  # Every Nix, Python and shell file linted by nxs-lint.
+  linting:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: cachix/install-nix-action@v31
+      - run: checks/run lint
+
+  # The pre-commit hook's own test, so the hook keeps agreeing with the
+  # two jobs above.
+  hook-test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: cachix/install-nix-action@v31
+      - run: checks/run hooks

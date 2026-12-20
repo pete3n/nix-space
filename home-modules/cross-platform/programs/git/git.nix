@@ -59,17 +59,55 @@ let
   # a dangling link once that build is garbage-collected. So the template link
   # must name the stable profile path instead. home.file can only make links
   # into the store, so an activation step writes it.
-  templateHookPath = "${config.home.homeDirectory}/.git-templates/hooks/commit-msg";
 
-  # Repositories cloned before this link existed keep whatever hook they got.
-  # Run this inside one to point it at the stable hook.
+  # The style hook: refuses a commit whose files nxs-treefmt would change
+  # or nxs-lint finds a mistake in, in clones of the forge's group only.
+  # Built with their store paths, so it needs nothing from PATH, and runs
+  # the very packages CI runs (checks/run format, checks/run lint).
+  preCommitHook = pkgs.replaceVarsWith {
+    name = "style-pre-commit";
+    src = ./style-pre-commit.sh;
+    dir = "bin";
+    isExecutable = true;
+    replacements = {
+      treefmt = "${pkgs.nsPkgs.nxs-treefmt}/bin/treefmt";
+      lint = "${pkgs.nsPkgs.nxs-lint}/bin/nxs-lint";
+      forge = cfg.styleHookForge;
+      group = cfg.styleHookGroup;
+    };
+  };
+
+  # Each hook this module puts in the template: its name in hooks/, and
+  # the stable profile path its link names (see stableHookPath).
+  templateHooks =
+    lib.optional cfg.gitlint.installHook {
+      hook = "commit-msg";
+      target = stableHookPath;
+    }
+    ++ lib.optional cfg.styleHook {
+      hook = "pre-commit";
+      target = "${config.home.profileDirectory}/bin/${preCommitHook.name}";
+    };
+  templateHooksDirectory = "${config.home.homeDirectory}/.git-templates/hooks";
+
+  # Repositories cloned before these links existed keep whatever hooks they
+  # got. Run this inside one to give it the template's hooks. A hook of the
+  # repository's own under the same name is replaced: the template's is the
+  # one this module stands behind.
   hookInstaller = pkgs.writeShellApplication {
-    name = "gitlint-hook-install";
+    name = "git-hooks-install";
     text = ''
-      hook="$(git rev-parse --git-path hooks)/commit-msg"
-      mkdir -p "$(dirname "$hook")"
-      ln -sfn "${stableHookPath}" "$hook"
-      echo "$hook -> ${stableHookPath}"
+      hooks="$(git rev-parse --git-path hooks)"
+      mkdir -p "$hooks"
+    ''
+    + lib.concatMapStrings (entry: ''
+      ln -sfn "${entry.target}" "$hooks/${entry.hook}"
+      echo "$hooks/${entry.hook} -> ${entry.target}"
+    '') templateHooks
+    + ''
+      if [ -n "$(git config core.hooksPath)" ]; then
+        echo "Note: core.hooksPath is set here ($(git config core.hooksPath)), so git runs the hooks there, not these." >&2
+      fi
     '';
   };
 in
@@ -231,7 +269,7 @@ in
           repositories reject non-conforming commit messages.
 
           Templates apply only at git init and git clone. For an existing
-          repository, run `gitlint-hook-install` inside it once. Either way the
+          repository, run `git-hooks-install` inside it once. Either way the
           repository's hook links to the profile, so later rule changes reach
           it with no reinstall.
 
@@ -263,6 +301,42 @@ in
         default = 5;
         description = "Minimum commit title length.";
       };
+    };
+
+    styleHook = mkOption {
+      type = types.bool;
+      default = true;
+      description = ''
+        Install a pre-commit hook in the git template directory, beside
+        gitlint's, that refuses a commit whose staged files nxs-treefmt
+        (nix-space's formatting standard: Nix, Python, shell) would
+        change, or in which nxs-lint (its lint standard: statix, deadnix,
+        shellcheck, ruff check) finds a mistake, so a slip is caught
+        before nix-space's CI finds it. It checks only clones with a remote
+        in styleHookGroup on styleHookForge; elsewhere it steps aside. It
+        only checks, never changes a file; `git commit --no-verify` skips it
+        once.
+
+        As with gitlint.installHook: new clones get it; for an existing
+        repository run `git-hooks-install` once.
+      '';
+    };
+
+    styleHookForge = mkOption {
+      type = types.str;
+      default = "github.com";
+      description = "Host name of the forge whose clones the style hook checks.";
+    };
+
+    styleHookGroup = mkOption {
+      type = types.str;
+      default = "pete3n";
+      example = "my-org";
+      description = ''
+        Organisation or user on styleHookForge whose clones the style hook
+        checks. A clone of any other project keeps its own style, and the
+        hook steps aside.
+      '';
     };
 
     pager = mkOption {
@@ -302,7 +376,7 @@ in
           init = {
             inherit (cfg) defaultBranch;
           }
-          // lib.optionalAttrs cfg.gitlint.installHook {
+          // lib.optionalAttrs (templateHooks != [ ]) {
             templateDir = "${config.home.homeDirectory}/.git-templates";
           };
 
@@ -341,10 +415,9 @@ in
     home.packages =
       lib.optional cfg.gitlint.enable pkgs.gitlint
       ++ lib.optional (cfg.pager == "diff-so-fancy") pkgs.diff-so-fancy
-      ++ lib.optionals cfg.gitlint.installHook [
-        commitMsgHook
-        hookInstaller
-      ];
+      ++ lib.optional cfg.gitlint.installHook commitMsgHook
+      ++ lib.optional cfg.styleHook preCommitHook
+      ++ lib.optional (templateHooks != [ ]) hookInstaller;
 
     xdg.configFile = mkIf cfg.gitlint.enable {
       gitlint.text = gitlintConfig;
@@ -352,12 +425,15 @@ in
 
     # After linkGeneration, which removes the home.file link that older
     # versions of this module put here.
-    home.activation.gitlintTemplateHook = mkIf cfg.gitlint.installHook (
-      lib.hm.dag.entryAfter [ "linkGeneration" ] # sh
+    home.activation.gitTemplateHooks = mkIf (templateHooks != [ ]) (
+      lib.hm.dag.entryAfter [ "linkGeneration" ] (
         ''
-          $DRY_RUN_CMD mkdir -p "$(dirname "${templateHookPath}")"
-          $DRY_RUN_CMD ln -sfn "${stableHookPath}" "${templateHookPath}"
+          $DRY_RUN_CMD mkdir -p "${templateHooksDirectory}"
         ''
+        + lib.concatMapStrings (entry: ''
+          $DRY_RUN_CMD ln -sfn "${entry.target}" "${templateHooksDirectory}/${entry.hook}"
+        '') templateHooks
+      )
     );
   };
 }

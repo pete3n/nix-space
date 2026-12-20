@@ -1,0 +1,13 @@
+# ruff check, for all of nix-space's Python. nxs-lint runs it with this
+# file. A small fixed set: mistakes, not taste.
+target-version = "py314"
+line-length = 120
+
+[lint]
+select = [
+  "F",  # pyflakes: unused or undefined names, imports
+  "E",  # pycodestyle errors, bare except (E722) among them
+  "B",  # bugbear: likely bugs, such as a loop variable caught in a lambda
+  "I",  # import order, as isort sorts it
+  "UP", # pyupgrade: the older way of writing what Python 3.14 has
+]

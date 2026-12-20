@@ -75,9 +75,12 @@ in
       type = lib.types.bool;
       default = true;
       description = ''
-        Install nixfmt, nixfmt-tree, statix, and deadnix.
+        Install nixfmt, statix, deadnix, and nix-space's two standards:
+        nxs-treefmt (as `treefmt`) and nxs-lint.
 
-        nixfmt formats a file; nixfmt-tree walks a project. statix finds
+        nixfmt formats a file. treefmt formats a whole project's Nix,
+        Python and shell exactly as nix-space's CI and pre-commit hook
+        expect, and nxs-lint lints it the same way they do. statix finds
         antipatterns, deadnix finds unreachable bindings.
       '';
     };
@@ -264,7 +267,8 @@ in
     home.packages =
       lib.optionals cfg.formatting [
         pkgs.nixfmt
-        pkgs.nixfmt-tree
+        pkgs.nsPkgs.nxs-treefmt
+        pkgs.nsPkgs.nxs-lint
         pkgs.statix
         pkgs.deadnix
       ]
