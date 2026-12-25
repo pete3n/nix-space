@@ -45,6 +45,27 @@ in
         Darwin, where the upstream module refuses it.
       '';
     };
+
+    bell = {
+      enable = lib.mkEnableOption "a sound when a program rings the terminal bell";
+
+      sound = lib.mkOption {
+        type = lib.types.path;
+        default =
+          if pkgs.stdenv.hostPlatform.isDarwin then
+            "/System/Library/Sounds/Glass.aiff"
+          else
+            "${pkgs.sound-theme-freedesktop}/share/sounds/freedesktop/stereo/complete.oga";
+        defaultText = lib.literalMD "the freedesktop `complete` sound, or `Glass` on Darwin";
+        description = "Sound file to play when the bell rings.";
+      };
+
+      volume = lib.mkOption {
+        type = lib.types.numbers.between 0 1;
+        default = 0.5;
+        description = "Bell volume relative to the system volume, from 0 to 1.";
+      };
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -94,6 +115,15 @@ in
         window-padding-x = shared.padding;
         window-padding-y = shared.padding;
         window-decoration = shared.decorations;
+      }
+      // lib.optionalAttrs cfg.bell.enable {
+        # ghostty ships with bell audio off. attention and title are its
+        # defaults, listed here so turning on audio does not lose them.
+        bell-features = "audio,attention,title";
+        # The quotes copy a local file into the Nix store, so ghostty can
+        # still find it after activation.
+        bell-audio-path = "${cfg.bell.sound}";
+        bell-audio-volume = cfg.bell.volume;
       };
     };
   };
