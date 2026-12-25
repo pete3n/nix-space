@@ -13,6 +13,7 @@ let
   cfg = config.nixSpace.programs.multiplexers.tmux;
   terminals = config.nixSpace.programs.terminals;
   clr = cfg.colors;
+  bellPopup = pkgs.writeShellScriptBin "tmux-bell-popup" (builtins.readFile ./bell-popup.sh);
 in
 {
   options.nixSpace.programs.multiplexers.tmux = {
@@ -108,12 +109,27 @@ in
       type = lib.types.bool;
       default = true;
       description = ''
-                Rename the window to the ssh destination for the duration of a
-                connection, and restore it afterwards.
+        Rename the window to the ssh destination for the duration of a
+        connection, and restore it afterwards.
 
-                Defines an `ssh` shell function, so anything calling ssh
-                interactively goes through it. Scripts should be uneffected because 
-        				functions are not exported.
+        Defines an `ssh` shell function, so anything calling ssh
+        interactively goes through it. Scripts should be uneffected because 
+        functions are not exported.
+      '';
+    };
+
+    bellPopup = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Show a desktop notification when a program in tmux rings the bell.
+
+        tmux drops notification requests from the programs inside it, so this
+        sends one straight to the outer terminal, titled with the active pane's
+        directory. The terminal must support OSC 777, as ghostty does.
+
+        Any bell triggers it, in any window. The sound is separate and comes
+        from the terminal's own bell settings.
       '';
     };
 
@@ -382,6 +398,13 @@ in
           	# the terminal's own buffer. Only on Darwin, where Terminal.app and
           	# iTerm handle it differently from Linux terminals.
           	set -ga terminal-overrides ',${terminals.primary}:Tc:smcup@:rmcup@'
+        ''
+        + lib.optionalString cfg.bellPopup ''
+          # Watch every window, and pass the bell on so the terminal can play it.
+          set -g monitor-bell on
+          set -g bell-action any
+          set -g visual-bell off
+          set-hook -g alert-bell 'run-shell -b "${bellPopup} #{pane_id}"'
         ''
         + cfg.extraConfig;
     };
