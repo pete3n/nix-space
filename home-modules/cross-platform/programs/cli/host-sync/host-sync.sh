@@ -12,15 +12,39 @@ preview=0
 path=""
 
 usage() {
-	printf 'Usage: host-sync [options] <host>\n' >&2
-	printf '  --push          send local changes only; ignore remote ones\n' >&2
-	printf '  --pull          take remote changes only; ignore local ones\n' >&2
-	printf '  --preview       list what would change, then exit\n' >&2
-	printf '  --path <path>   sync one path rather than the whole profile\n' >&2
-	printf '\nConfigured hosts:\n' >&2
-	for h in ${KNOWN_HOSTS}; do
-		printf '  %s\n' "${h}" >&2
+	cat <<-EOF
+		Usage: host-sync <host> [options]
+
+		Sync the configured paths under ~ with <host> over ssh.
+		With no options, changes flow both ways and conflicts prompt.
+
+		Options:
+		  --push          copy this machine's changes to <host>; nothing on
+		                  this machine is changed
+		  --pull          copy <host>'s changes here; nothing on <host> is
+		                  changed
+		  --preview       step through every change interactively; nothing
+		                  is applied unless you accept it
+		  --path <path>   sync only <path> (relative to ~), not every path
+		  -h, --help      show this help
+
+		Examples:
+		  host-sync black8
+		  host-sync black8 --push
+		  host-sync black8 --pull --path Projects/notes
+
+		Configured hosts:
+	EOF
+	for known_host in ${KNOWN_HOSTS}; do
+		printf '  %s\n' "${known_host}"
 	done
+}
+
+# Errors go to stderr with a one-line hint, not the whole help text, so the
+# actual problem is the last thing on screen.
+die() {
+	printf 'host-sync: %s\n' "${1}" >&2
+	printf "Run 'host-sync --help' for usage.\n" >&2
 	exit 1
 }
 
@@ -30,48 +54,41 @@ while [ "$#" -gt 0 ]; do
 		--pull) pull=1 ;;
 		--preview) preview=1 ;;
 		--path)
+			[ "$#" -ge 2 ] || die "--path needs a value, e.g. --path Projects/notes"
 			shift
-			path="${1:-}"
+			path="${1}"
 			;;
 		--path=*) path="${1#--path=}" ;;
-		--help | -h) usage ;;
-		-*)
-			printf 'host-sync: unknown option: %s\n' "${1}" >&2
+		--help | -h)
 			usage
+			exit 0
 			;;
+		-*) die "unknown option: ${1}" ;;
 		*)
 			if [ -z "${host}" ]; then
 				host="${1}"
 			else
-				printf 'host-sync: unexpected argument: %s\n' "${1}" >&2
-				usage
+				die "only one host at a time (got '${host}' and '${1}')"
 			fi
 			;;
 	esac
 	shift
 done
 
-[ -n "${host}" ] || {
-	printf 'host-sync: no host given\n' >&2
-	usage
-}
+[ -n "${host}" ] || die "no host given; pick one of: ${KNOWN_HOSTS}"
 
 if [ "${push}" = "1" ] && [ "${pull}" = "1" ]; then
-	printf 'host-sync: --push and --pull are mutually exclusive\n' >&2
-	exit 1
+	die "--push and --pull cannot be combined; use neither for a two-way sync"
 fi
 
 # Check the host is one we have a profile for. Unison would otherwise fail
 # with a profile-not-found error that does not say the name was wrong.
 known=0
-for h in ${KNOWN_HOSTS}; do
-	[ "${h}" = "${host}" ] && known=1
+for known_host in ${KNOWN_HOSTS}; do
+	[ "${known_host}" = "${host}" ] && known=1
 done
 
-if [ "${known}" != "1" ]; then
-	printf 'host-sync: no profile for host: %s\n' "${host}" >&2
-	usage
-fi
+[ "${known}" = "1" ] || die "no profile for host '${host}'; pick one of: ${KNOWN_HOSTS}"
 
 # ssh, not a port check.
 #
@@ -100,15 +117,38 @@ if [ "${preview}" = "1" ]; then
 	set -- "$@" -auto=false -batch=false
 fi
 
+# -nocreation, -nodeletion and -noupdate each name a replica that unison must
+# NOT write to. So a push protects the LOCAL root (remote changes are skipped
+# rather than copied here), and a pull protects the remote one.
+#
+# Unison only accepts a root's full string here, not its position: "=2" fails
+# with "is not uniquely identifying one of the current roots".
 if [ "${push}" = "1" ]; then
-	# The numbers are unison's roots in profile order: root 1 is local, root 2
-	# is the remote. Blocking creation, deletion, and update on root 2 means
-	# nothing from the remote comes back.
-	set -- "$@" -nocreation=2 -nodeletion=2 -noupdate=2
+	protected_root="${LOCAL_ROOT}"
 elif [ "${pull}" = "1" ]; then
-	set -- "$@" -nocreation=1 -nodeletion=1 -noupdate=1
+	protected_root="$(remote_root "${host}")"
+else
+	protected_root=""
+fi
+
+if [ -n "${protected_root}" ]; then
+	set -- "$@" \
+		-nocreation "${protected_root}" \
+		-nodeletion "${protected_root}" \
+		-noupdate "${protected_root}"
 fi
 
 [ -n "${path}" ] && set -- "$@" -path "${path}"
 
-exec unison "$@"
+[ -n "${protected_root}" ] || exec unison "$@"
+
+# Unison exits 1 when it skipped anything. In a push or pull, skipping the
+# protected side's changes is the point, so that is success. 2 and 3 are real
+# failures and pass through.
+status=0
+unison "$@" || status=$?
+if [ "${status}" = "1" ]; then
+	printf 'host-sync: changes on %s were left alone, as asked.\n' "${protected_root}" >&2
+	exit 0
+fi
+exit "${status}"

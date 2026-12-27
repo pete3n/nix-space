@@ -1,6 +1,6 @@
 # shellcheck disable=SC2148
 # pass popup requests to the outer terminal for notifications.
-# Usage: tmux-bell-popup.sh <pane id>
+# Usage: bell-popup.sh <pane id>
 set -euo pipefail
 
 pane_dir=$(tmux display-message -p -t "$1" '#{b:pane_current_path}')

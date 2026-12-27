@@ -12,6 +12,8 @@
 #   checks/run hooks               run the style pre-commit hook's test
 #                                  with the tools it needs; exits 1 if any
 #                                  case fails
+#   checks/run host-sync           run host-sync's test against a real
+#                                  unison; exits 1 if any case fails
 #   checks/run eval                evaluate every host and home in
 #                                  nix-homes against this checkout,
 #                                  building nothing; exits 1 if any fails
@@ -91,6 +93,14 @@ hooks() {
 		|| die "the style pre-commit hook's test failed (above)."
 }
 
+# host_sync: host-sync's test, with a real unison from the checks flake.
+host_sync() {
+	local tools
+	tools="$(build host-sync-test-tools)"
+	nix_ shell "$tools" --command bash "$root/home-modules/cross-platform/programs/cli/host-sync/tests/test-host-sync.sh" \
+		|| die "host-sync's test failed (above)."
+}
+
 # evaluate: nix-space has no hosts of its own; nix-homes builds them from
 # its modules. So nix-homes' own eval check (its checks/run eval) is run
 # with this checkout in place of the nix-space its lock pins: a change
@@ -118,6 +128,7 @@ case "${1:-}" in
 	format) format ;;
 	lint) lint ;;
 	hooks) hooks ;;
+	host-sync) host_sync ;;
 	eval) evaluate ;;
 	*) usage ;;
 esac

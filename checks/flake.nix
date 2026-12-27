@@ -49,6 +49,17 @@
               pkgs.gnused
             ];
           };
+
+          # What host-sync's test runs: a real unison, since the test
+          # checks host-sync against unison's own rules.
+          host-sync-test-tools = pkgs.buildEnv {
+            name = "host-sync-test-tools";
+            paths = [
+              pkgs.bashInteractive
+              pkgs.coreutils
+              pkgs.unison
+            ];
+          };
         }
       );
     };

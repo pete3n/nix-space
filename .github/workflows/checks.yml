@@ -62,6 +62,17 @@ jobs:
       - uses: cachix/install-nix-action@v31
       - run: checks/run hooks
 
+  # host-sync driving a real unison between two local directories.
+  host-sync-test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: cachix/install-nix-action@v31
+      - run: checks/run host-sync
+
   # Every host and home in nix-homes evaluated against this commit,
   # building nothing. It waits for the style jobs: they take seconds and
   # this takes minutes, so a style slip fails fast and costs nothing more.
