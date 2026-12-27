@@ -19,10 +19,11 @@ usage() {
 		With no options, changes flow both ways and conflicts prompt.
 
 		Options:
-		  --push          copy this machine's changes to <host>; nothing on
-		                  this machine is changed
-		  --pull          copy <host>'s changes here; nothing on <host> is
-		                  changed
+		  --push          copy this machine's changes to <host> without
+		                  asking; nothing here is changed. A file changed on
+		                  both sides gets this machine's version.
+		  --pull          the reverse: copy <host>'s changes here without
+		                  asking; nothing on <host> is changed.
 		  --preview       step through every change interactively; nothing
 		                  is applied unless you accept it
 		  --path <path>   sync only <path> (relative to ~), not every path
@@ -149,7 +150,17 @@ if [ -n "${protected_root}" ]; then
 	set -- "$@" \
 		-nocreation "${protected_root}" \
 		-nodeletion "${protected_root}" \
-		-noupdate "${protected_root}"
+		-noupdate "${protected_root}" \
+		-prefer "${protected_root}"
+
+	# Unison turns every change the flags above block into a conflict, and it
+	# asks about each conflict unless it runs in batch mode. A push or pull has
+	# already picked the direction, so there is nothing to ask:
+	#   - blocked changes (black8's own edits, on a push) are skipped quietly;
+	#   - a file edited on BOTH sides goes the way of the push or pull, via
+	#     -prefer above, instead of being skipped.
+	# --preview stays interactive, since asking is its whole job.
+	[ "${preview}" = "1" ] || set -- "$@" -batch
 fi
 
 [ -n "${path}" ] && set -- "$@" -path "${path}"
