@@ -131,6 +131,20 @@ else
 	protected_root=""
 fi
 
+# Say the direction up front. Unison's own "Connected [A -> B]" banner lists
+# the roots in alphabetical order, not the way files will flow, so a push
+# from silver16 to black8 shows "black8 -> silver16". The arrows in unison's
+# change list (---->, <----) are the real direction.
+this_host="$(uname -n)"
+if [ "${push}" = "1" ]; then
+	printf 'host-sync: push %s -> %s (changes on %s are skipped)\n' "${this_host}" "${host}" "${host}" >&2
+elif [ "${pull}" = "1" ]; then
+	printf 'host-sync: pull %s -> %s (changes on %s are skipped)\n' "${host}" "${this_host}" "${this_host}" >&2
+else
+	printf 'host-sync: two-way sync %s <-> %s\n' "${this_host}" "${host}" >&2
+fi
+printf "  (ignore the order in unison's \"Connected [...]\" line; it is alphabetical)\n" >&2
+
 if [ -n "${protected_root}" ]; then
 	set -- "$@" \
 		-nocreation "${protected_root}" \
