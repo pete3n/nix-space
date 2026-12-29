@@ -75,7 +75,7 @@ in
 
     connectTimeout = lib.mkOption {
       type = lib.types.int;
-      default = 3;
+      default = 5;
       description = ''
         Seconds before giving up on a substituter connection. This includes
         looking up the host name, not just connecting.
